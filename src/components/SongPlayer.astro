@@ -1,31 +1,28 @@
 ---
 /**
- * Musica de fondo de la portada, con el reproductor oficial de YouTube.
+ * Musica de fondo de la portada desde un MP3 alojado en el propio sitio.
  *
- * - Nada se carga de YouTube hasta que se pulsa el boton.
- * - El audio vive en un iframe de otro origen y no se puede analizar en vivo.
- *   src/data/until-i-drown.json guarda lo medido una vez sobre esta cancion:
+ * - Sin reproductores externos: no hay anuncios ni peticiones a YouTube.
+ * - Nada se descarga hasta que se pulsa el boton (preload="none").
+ * - src/data/until-i-drown.json guarda lo medido una vez sobre esta cancion:
  *   `low` y `high` son golpes [centesimas de segundo, fuerza 0-99] de graves y
  *   agudos; `level` y `voice`, curvas a 10 Hz (0-99) de volumen y voz;
  *   `intensity`, un valor cada 7 s (0-99): que tan suave o fuerte va el tramo.
- *   Si cambia `videoId`, hay que volver a medir ese archivo.
- * - El video no se muestra. Solo aparece si el navegador bloquea el arranque y
- *   hace falta pulsar play dentro de el.
+ *   Si cambia el audio, hay que volver a medir ese archivo.
  */
 interface Props {
-    videoId: string;
+    src: string;
     title: string;
     artist: string;
 }
 
-const { videoId, title, artist } = Astro.props;
+const { src, title, artist } = Astro.props;
+const audioSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
 ---
 
 <div class="song-wash" aria-hidden="true"></div>
 
-<div class="song-frame" data-video={videoId} data-title={title} inert>
-    <div id="song-player"></div>
-</div>
+<audio class="song-audio" src={audioSrc} preload="none" loop></audio>
 
 <div class="song-dock">
     <p class="song-note" aria-hidden="true">{title} <span>{artist}</span></p>
@@ -77,31 +74,8 @@ const { videoId, title, artist } = Astro.props;
         transform: none;
     }
 
-    .song-frame {
-        position: fixed;
-        left: clamp(1rem, 2.5vw, 2.25rem);
-        bottom: 5.5rem;
-        z-index: -1;
-        width: min(300px, calc(100vw - 2rem));
-        height: 200px;
-        overflow: hidden;
-        border-radius: 12px;
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    .song-frame.needs-click {
-        z-index: 40;
-        opacity: 1;
-        pointer-events: auto;
-    }
-
-    /* El iframe lo crea la API de YouTube, fuera del alcance de los estilos. */
-    .song-frame :global(iframe) {
-        display: block;
-        width: 100%;
-        height: 100%;
-        border: 0;
+    .song-audio {
+        display: none;
     }
 
     .song-toggle {
@@ -195,7 +169,7 @@ const { videoId, title, artist } = Astro.props;
     type State = 'idle' | 'loading' | 'playing' | 'error';
 
     const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
-    const frameBox = $('.song-frame');
+    const audio = $<HTMLAudioElement>('.song-audio');
     const toggle = $<HTMLButtonElement>('.song-toggle');
     const note = $('.song-note');
     const wash = $('.song-wash');
@@ -207,17 +181,10 @@ const { videoId, title, artist } = Astro.props;
         error: 'Música no disponible',
     };
 
-    if (frameBox && toggle && note && wash) {
-        let player: any;
+    if (audio && toggle && note && wash) {
         let state: State = 'idle';
         let song: Song | undefined;
         let noteTimer = 0;
-        let blockedTimer = 0;
-
-        const showVideo = (show: boolean) => {
-            frameBox.classList.toggle('needs-click', show);
-            frameBox.inert = !show;
-        };
 
         const setState = (next: State) => {
             const changed = next !== state;
@@ -225,12 +192,6 @@ const { videoId, title, artist } = Astro.props;
             toggle.dataset.state = next;
             toggle.setAttribute('aria-label', LABELS[next]);
             toggle.title = LABELS[next];
-            window.clearTimeout(blockedTimer);
-            if (next === 'loading') {
-                blockedTimer = window.setTimeout(() => player && showVideo(true), 8000);
-                return;
-            }
-            showVideo(false);
             if (!changed) return;
             window.clearTimeout(noteTimer);
             note.classList.toggle('is-visible', next === 'playing');
@@ -241,65 +202,38 @@ const { videoId, title, artist } = Astro.props;
         };
 
         /* ---- Reproductor ---- */
-        const loadApi = () =>
-            new Promise<any>((resolve, reject) => {
-                const w = window as any;
-                if (w.YT?.Player) return resolve(w.YT);
-                w.onYouTubeIframeAPIReady = () => resolve(w.YT);
-                const script = document.createElement('script');
-                script.src = 'https://www.youtube.com/iframe_api';
-                script.onerror = () => {
-                    script.remove();
-                    reject(new Error('YouTube no respondio'));
-                };
-                document.head.append(script);
-            });
-
-        const fail = () => {
-            player?.destroy?.();
-            player = undefined;
-            setState('error');
-        };
-
-        const start = async () => {
+        const start = () => {
             setState('loading');
-            if (player?.playVideo) {
-                player.playVideo();
-                return;
+            // Las curvas solo alimentan la reaccion visual; el audio no espera por ellas.
+            if (!song) {
+                import('../data/until-i-drown.json')
+                    .then((data) => (song = data.default))
+                    .catch(() => {});
             }
-            try {
-                const [YT, data] = await Promise.all([loadApi(), import('../data/until-i-drown.json')]);
-                song = data.default;
-                // Se pulso "detener" mientras cargaba, o ya hay reproductor.
-                if (state !== 'loading' || player) return;
-                player = new YT.Player('song-player', {
-                    host: 'https://www.youtube-nocookie.com',
-                    videoId: frameBox.dataset.video,
-                    playerVars: { autoplay: 1, playsinline: 1, rel: 0, loop: 1, playlist: frameBox.dataset.video },
-                    events: {
-                        onReady: (e: any) => {
-                            e.target.getIframe().title = `${frameBox.dataset.title}, reproductor de YouTube`;
-                            if (state === 'loading') e.target.playVideo();
-                            else e.target.pauseVideo();
-                        },
-                        onStateChange: (e: any) => {
-                            if (e.data === YT.PlayerState.PLAYING) {
-                                if (state === 'idle') e.target.pauseVideo();
-                                else setState('playing');
-                            } else if (e.data === YT.PlayerState.PAUSED) setState('idle');
-                        },
-                        onError: fail,
-                    },
-                });
-            } catch {
-                fail();
-            }
+            // play() va dentro del gesto del click para que moviles no lo bloqueen.
+            audio.play().then(
+                () => {
+                    if (state === 'loading') setState('playing');
+                    else if (state === 'idle') audio.pause();
+                },
+                () => {
+                    if (state === 'loading') setState('error');
+                },
+            );
         };
+
+        audio.addEventListener('pause', () => {
+            if (state === 'playing' || state === 'loading') setState('idle');
+        });
+        audio.addEventListener('error', () => {
+            audio.pause();
+            setState('error');
+        });
 
         toggle.addEventListener('click', () => {
             if (state === 'playing' || state === 'loading') {
                 setState('idle');
-                player?.pauseVideo?.();
+                audio.pause();
             } else start();
         });
 
@@ -316,23 +250,9 @@ const { videoId, title, artist } = Astro.props;
         let last = 0;
         let energy = 0;
         let songTime = 0;
-        let reported = -1;
         let star = 0;
         let lastHigh = -1;
         let lastFlash = -10;
-
-        // Entre lecturas del reproductor se avanza con el reloj y se corrige
-        // poco a poco; un salto grande (bucle, buffer) se toma tal cual.
-        const syncTime = (dt: number) => {
-            const t = player?.getCurrentTime?.() ?? 0;
-            if (t === reported) {
-                songTime += dt;
-                return;
-            }
-            reported = t;
-            const error = t - (songTime + dt);
-            songTime += dt + (Math.abs(error) > 0.15 ? error : error * 0.2);
-        };
 
         // Ultimo golpe en o antes de `t` (busqueda binaria: admite saltos).
         const lastHit = (hits: Hit[], t: number): Hit | undefined => {
@@ -399,7 +319,9 @@ const { videoId, title, artist } = Astro.props;
             energy += ((playing ? 1 : 0) - energy) * Math.min(dt * 3, 1);
 
             if (song) {
-                if (playing) syncTime(dt);
+                // Mismo elemento de audio: su reloj es exacto, incluso al reiniciar el bucle.
+                // Al pausar se conserva el ultimo instante para que la reaccion se apague ahi.
+                if (playing) songTime = audio.currentTime;
                 // Cada valor cubre 7 s; medio tramo de desfase lo centra.
                 const force = curve(song.intensity, songTime - 3.5, 1 / 7);
                 const gain = 0.12 + 0.88 * force;
