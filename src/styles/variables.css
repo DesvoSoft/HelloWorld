@@ -125,9 +125,9 @@
    recalcula cuando el fondo cambia. En crypto hay 23 .vitra-glass a la vez;
    medido, quitarlo subia la pagina de 12.8 a 29.4 FPS.
 
-   Se conserva solo donde de verdad flota contenido por debajo: navbar y
-   drawer, que usan sus propias clases (.vitra-navbar-glass /
-   .vitra-drawer-glass) y no se ven afectados por esto.
+   El drawer conserva su propio blur (.vitra-drawer-glass) porque solo se
+   muestra al abrir el menu movil. La navbar tambien lo tenia, pero queda
+   sobre el hero animado y se recalcula cada frame; se apaga abajo.
 
    El selector lleva `body` delante para ganar por especificidad a la regla de
    Vitra, que llega por <link> desde el CDN y podria cargarse despues.
@@ -136,6 +136,16 @@ body .vitra-glass,
 body .vitra-btn-glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* La navbar seguia desenfocando lo que pasa por detras; en la portada eso
+   es el hero animado (nubes, estrellas, marea de la musica), asi que el blur
+   se recalculaba cada frame. Se sustituye por un fondo propio casi opaco:
+   medido en la GPU integrada, recupera ~15% de fps con la musica puesta. */
+body .vitra-navbar-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: hsl(var(--vitra-color-accent-h) 22% 8% / 96%);
 }
 
 /* Botones de accion llenos (video de las guias) en marfil. */

@@ -152,14 +152,17 @@ const audioSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
        opacity y transform, que no repintan. */
     .song-wash {
         position: fixed;
-        inset: -12%;
+        /* El scale de la reaccion va de 1 a 1.05 (nunca encoge), asi que la capa
+           mide exactamente el viewport. Los porcentajes equivalen a los de la
+           capa original de 124% con inset -12%: misma imagen con 35% menos area. */
+        inset: 0;
         z-index: -1;
         opacity: 0;
         pointer-events: none;
         will-change: opacity, transform;
         background:
-            radial-gradient(45% 55% at 12% 75%, hsl(var(--vitra-color-accent-h) 65% 34% / 50%), transparent 70%),
-            radial-gradient(45% 55% at 88% 30%, hsl(var(--cool-accent-h) 65% 38% / 50%), transparent 70%);
+            radial-gradient(55.8% 68.2% at 2.88% 81%, hsl(var(--vitra-color-accent-h) 65% 34% / 50%), transparent 70%),
+            radial-gradient(55.8% 68.2% at 97.12% 25.2%, hsl(var(--cool-accent-h) 65% 38% / 50%), transparent 70%);
     }
 </style>
 
@@ -222,6 +225,11 @@ const audioSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
             );
         };
 
+        // Teclas multimedia o controles del sistema pueden reanudar el audio
+        // sin pasar por el boton; el estado tiene que seguirlos.
+        audio.addEventListener('playing', () => {
+            if (!audio.paused) setState('playing');
+        });
         audio.addEventListener('pause', () => {
             if (state === 'playing' || state === 'loading') setState('idle');
         });
@@ -253,6 +261,11 @@ const audioSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
         let star = 0;
         let lastHigh = -1;
         let lastFlash = -10;
+        // En pantallas de alta frecuencia el rAF corre a 120/144/240 Hz.
+        // Escribir capas cada frame multiplica el trabajo de composicion sin
+        // que se note en un fondo que respira. Con 13 ms: 60 Hz y 75 Hz van a
+        // 60/75 fps, 120/240 Hz a 60 y 144 Hz a 72.
+        const FRAME_MS = 13;
 
         // Ultimo golpe en o antes de `t` (busqueda binaria: admite saltos).
         const lastHit = (hits: Hit[], t: number): Hit | undefined => {
@@ -299,11 +312,13 @@ const audioSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
             const low = rawLow * gain;
             wash.style.opacity = (energy * Math.min(1, 0.08 + 0.62 * level * gain + 0.3 * low)).toFixed(3);
             wash.style.transform = `scale(${(1 + 0.05 * low).toFixed(4)})`;
-            if (moon) moon.style.scale = (1 + energy * 0.06 * low).toFixed(4);
+            if (moon) moon.style.transform = `scale(${(1 + energy * 0.06 * low).toFixed(4)})`;
             if (glow) {
                 glow.style.opacity = (energy * Math.min(1, 0.05 + 0.3 * level * gain + 0.7 * low)).toFixed(3);
                 glow.style.transform = `translate(-50%, -50%) scale(${(0.85 + 0.15 * level + 0.2 * low).toFixed(4)})`;
             }
+            // scale es propiedad independiente de transform (que aqui mueve la
+            // deriva lenta), asi que ambas se componen sin pisarse.
             if (far) far.style.scale = `1 ${(1 + energy * 0.12 * voice * gain).toFixed(4)}`;
             if (mid) mid.style.scale = `1 ${(1 + energy * 0.05 * low).toFixed(4)}`;
             // Las barras son pequenas: siguen la musica sin atenuarse tanto.
@@ -313,9 +328,13 @@ const audioSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
         };
 
         const tick = (now: number) => {
+            if (now - last < FRAME_MS) {
+                raf = requestAnimationFrame(tick);
+                return;
+            }
             const dt = Math.min((now - last) / 1000, 0.1);
             last = now;
-            const playing = state === 'playing';
+            const playing = state === 'playing' && !calm.matches;
             energy += ((playing ? 1 : 0) - energy) * Math.min(dt * 3, 1);
 
             if (song) {
@@ -361,5 +380,9 @@ const audioSrc = `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
             last = performance.now();
             raf = requestAnimationFrame(tick);
         }
+
+        calm.addEventListener?.('change', () => {
+            if (!calm.matches && state === 'playing') startReaction();
+        });
     }
 </script>
