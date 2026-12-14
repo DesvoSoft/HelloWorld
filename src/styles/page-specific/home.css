@@ -137,7 +137,8 @@ main.home-container {
 .reveal.show,
 .reveal-left.show,
 .reveal-right.show,
-.reveal-scale.show {
+.reveal-scale.show,
+:is(.reveal, .reveal-left, .reveal-right, .reveal-scale):focus-within {
     opacity: 1;
     transform: translate(0) scale(1);
 }
@@ -149,6 +150,19 @@ main.home-container {
     .reveal-scale {
         opacity: 1;
         filter: none;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* Sin JavaScript el observer no corre, y al imprimir las secciones no
+   visitadas tampoco se revelaron: el contenido no puede quedarse en 0. */
+@media (scripting: none), print {
+    .reveal,
+    .reveal-left,
+    .reveal-right,
+    .reveal-scale {
+        opacity: 1;
         transform: none;
         transition: none;
     }

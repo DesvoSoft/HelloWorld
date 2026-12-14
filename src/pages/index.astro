@@ -303,7 +303,9 @@ const sparkles = [
     position: relative;
     overflow: hidden;
     border-radius: 12px;
-    min-height: 78vh;
+    /* El contenedor tiene contain: strict y overflow: hidden, asi que en
+       ventanas muy bajas (movil horizontal, zoom alto) el texto se recortaba. */
+    min-height: max(78vh, 30rem);
     display: grid;
     place-items: center;
     --vitra-scenery-halo-x: 78%;
@@ -408,14 +410,50 @@ const sparkles = [
     opacity: 0;
     transform: translate(-50%, -50%);
     pointer-events: none;
+    will-change: opacity, transform;
     background: radial-gradient(closest-side, hsl(var(--vitra-color-accent-h) 60% 80% / 45%), hsl(var(--cool-accent-h) 60% 60% / 16%) 50%, transparent);
   }
 
-  /* La mascara de las montanas se repite y, al escalarlas con la musica, su
-     fila inferior se filtraba arriba como una linea horizontal. */
+  /* Luna y cordilleras cambian de escala con la musica; se promueven para que
+     el cambio se componga en GPU en vez de repintar sombra, mascaras y relleno. */
+  #home .vitra-scenery-halo {
+    will-change: transform;
+  }
+
+  #home > :is(.vitra-scenery-ridge-far, .vitra-scenery-ridge-mid) {
+    will-change: transform, translate, scale;
+  }
+
+  /* La mascara de las montanas se repite; su fila inferior se filtraba arriba
+     como una linea horizontal. */
   :is(.vitra-scenery-ridge-far, .vitra-scenery-ridge-mid, .vitra-scenery-ridge-near)::before,
   :is(.vitra-scenery-ridge-far, .vitra-scenery-ridge-mid, .vitra-scenery-ridge-near)::after {
     clip-path: inset(3px 0 0 0);
+  }
+
+  /* Vitra deriva nubes y cordilleras con keyframes infinitos (400 s, 480 s y
+     160 s por vuelta) sobre capas de 200% de ancho con mascara SVG. Eso obliga
+     al compositor a recalcular capas enormes cada frame; aqui se conserva solo
+     la animacion ligada al scroll (profundidad) y homescript.js avanza la
+     deriva a 20 Hz con transform, que se ve igual y cuesta mucho menos. */
+  @media (prefers-reduced-motion: no-preference) {
+    #home > .vitra-scenery-clouds {
+      animation: vitra-scenery-depth-sky linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+    }
+
+    #home > .vitra-scenery-ridge-far {
+      animation: vitra-scenery-depth-far linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+    }
+
+    #home > .vitra-scenery-ridge-mid {
+      animation: vitra-scenery-depth-mid linear both;
+      animation-timeline: --vitra-scenery;
+      animation-range: exit;
+    }
   }
 
   .hero-inner {
@@ -436,6 +474,7 @@ const sparkles = [
       --vitra-scenery-halo-x: min(80%, calc(100% - 64px - 1rem));
       --vitra-scenery-halo-y: 8%;
       --vitra-scenery-halo-size: 64px;
+      min-height: max(78vh, 32rem);
     }
 
     .hero-inner {
