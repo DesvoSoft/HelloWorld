@@ -1,55 +1,14 @@
 /* ============================
-    SECCION: Escena del hero (parches sobre Vitra)
+    SECCION: Escena del hero
 
-    Dos animaciones de la escena de Vitra no se pueden componer en GPU y
-    repintan en cada frame. Medido en home en reposo, traza de 5s: 849 layouts,
-    ~1600 recalculos de estilo por segundo y 3878 repintados. Con la escena
-    entera oculta bajan a 2 / 1200 / 14.
-
-    Se apagan solo esas dos. Las demas capas (nubes, cordilleras, halo) animan
-    transform u opacity, que la GPU compone gratis, y se quedan como estan.
-
-    Arreglo de raiz pendiente en DesvoSoft/Vitra: cambiar background-position
-    por translate3d sobre un elemento sobredimensionado, y left/top/width por
-    translate3d + scaleX.
+    Aqui habia parches que congelaban las estrellas, la estrella fugaz y la
+    cordillera cercana, porque en Vitra 1.12 animaban background-position y
+    left/top/width y repintaban en cada frame. Desde Vitra 1.13 toda la escena
+    anima solo transform y opacity (la compone la GPU) y el parpadeo de las
+    estrellas es una animacion CSS sobre .vitra-scenery-stars: el parche la
+    apagaba y dejaba el cielo quieto. Se quitan y la escena queda como la
+    entrega Vitra.
 ============================ */
-
-/* Solo dos animaciones de Vitra resultaron caras en el perfilado (ver arriba):
-   las estrellas cercanas, que animan background-position sobre un SVG
-   enmascarado de 2200x700, y la estrella fugaz original, que anima
-   width/left/top. El resto (nubes, cordilleras, halo, estrellas lejanas)
-   solo anima transform u opacity — la GPU las compone gratis — y se habian
-   congelado igual por error: la nota de arriba decia que se quedaban en
-   marcha y el codigo las apagaba todas. Se devuelve el movimiento a esas y
-   se deja congelado solo lo que de verdad costaba. */
-.vitra-scenery-inline .vitra-scenery-stars,
-.vitra-scenery-inline .vitra-scenery-sky::after,
-.vitra-scenery-inline .vitra-scenery-ridge-near {
-    animation: none;
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-    /* La cordillera cercana es la unica parallax que de verdad se aprecia, y
-       anima transform, que sale gratis. Se queda. */
-    .vitra-scenery-inline .vitra-scenery-ridge-near {
-        animation: vitra-scenery-drift-near calc(32s / var(--vitra-scenery-speed, 1)) linear infinite;
-    }
-
-    /* Estrella fugaz reescrita. La de Vitra anima left/top/width, que dispara
-       layout en cada frame durante un bucle infinito de 34s. Esta hace el mismo
-       recorrido con transform y opacity, que la GPU compone sin repintar. */
-    .vitra-scenery-inline .vitra-scenery-sky::after {
-        animation: hero-shooting-star 34s linear 4s infinite;
-        will-change: transform, opacity;
-    }
-}
-
-@keyframes hero-shooting-star {
-    0% { opacity: 0; transform: rotate(-35deg) translate3d(0, 0, 0); }
-    1% { opacity: 0.75; }
-    2.5% { opacity: 0; transform: rotate(-35deg) translate3d(-340px, 0, 0); }
-    100% { opacity: 0; transform: rotate(-35deg) translate3d(-340px, 0, 0); }
-}
 
 /* El contenedor de home pasó a <main> por el landmark que faltaba. info-pages.css
    le da 3rem de padding-block a todo <main>, y aquí solo empujaba la escena
@@ -64,22 +23,53 @@ main.home-container {
 /* Las fuentes son 512x512. Sin tope, con slidesPerView 2 y centeredSlides cada
    slide se llevaba ~550px en escritorio y las imágenes se escalaban hacia
    arriba: se veían blandas. 1024 deja cada una en 512 clavados. */
-.swiper {
+.mySwiper {
+    /* Espacio abajo para los puntos: sobre la imagen tapaban la ilustracion. */
+    padding-bottom: 2.5rem;
+    --swiper-pagination-bottom: 0;
+    --swiper-theme-color: var(--vitra-color-accent);
+    --swiper-pagination-bullet-inactive-color: var(--text-muted, #cbd6e6);
     width: 100%;
     max-width: min(100%, 1024px);
     margin-inline: auto;
 }
 
-.swiper-slide img {
+/* La opacidad de las tarjetas lejanas la pone homescript.js segun su
+   posicion; aqui solo se anima. */
+:is(.mySwiper, .guides-swiper) .swiper-slide {
+    transition-property: transform, opacity;
+}
+
+.mySwiper .swiper-slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.swiper-slide {
+.mySwiper .swiper-slide {
+    width: min(460px, 62%);
     aspect-ratio: 1 / 1;
     border-radius: 12px;
     overflow: hidden;
+}
+
+/* Escritorio: los carruseles se salen del ancho del texto (sin llegar al
+   borde de la ventana), las tarjetas crecen y caben dos vecinas por lado. */
+@media (min-width: 1024px) {
+    .mySwiper.mySwiper,
+    .guides-swiper {
+        width: min(1400px, calc(100vw - 6rem));
+        max-width: none;
+        margin-inline: calc(50% - min(700px, 50vw - 3rem));
+    }
+
+    .mySwiper .swiper-slide {
+        width: min(500px, 36%);
+    }
+
+    .guides-swiper .swiper-slide {
+        width: min(500px, 38%) !important;
+    }
 }
 
 /* ============================
@@ -160,6 +150,61 @@ main.home-container {
         opacity: 1;
         filter: none;
         transform: none;
+        transition: none;
+    }
+}
+/* ============================
+    SECCION: Vista previa de proyectos
+============================ */
+/* Un solo elemento fijo para toda la pagina (homescript.js lo crea y lo
+   coloca sobre la tarjeta activa). Al vivir en <body> con z-index propio
+   queda siempre encima de las demas tarjetas, sin trucos de apilado. */
+.project-peek {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 380px;
+    max-width: calc(100vw - 2rem);
+    padding: 6px 6px 0;
+    border-radius: 14px;
+    background: hsl(var(--vitra-color-accent-h) 25% 7%);
+    box-shadow: 0 28px 56px rgb(0 0 0 / 70%), 0 0 0 1px hsl(var(--vitra-color-accent-h) 60% 60% / 22%);
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+    transform-origin: 50% 100%;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.project-peek.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.project-peek img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 9px;
+    background: hsl(var(--vitra-color-accent-h) 25% 5%);
+}
+
+.project-peek-caption {
+    display: block;
+    padding: 0.45rem 0 0.5rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted, #cbd6e6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-peek {
         transition: none;
     }
 }

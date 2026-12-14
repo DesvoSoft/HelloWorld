@@ -1,0 +1,443 @@
+---
+/**
+ * Musica de fondo de la portada, con el reproductor oficial de YouTube.
+ *
+ * - Nada se carga de YouTube hasta que se pulsa el boton.
+ * - El audio vive en un iframe de otro origen y no se puede analizar en vivo.
+ *   src/data/until-i-drown.json guarda lo medido una vez sobre esta cancion:
+ *   `low` y `high` son golpes [centesimas de segundo, fuerza 0-99] de graves y
+ *   agudos; `level` y `voice`, curvas a 10 Hz (0-99) de volumen y voz;
+ *   `intensity`, un valor cada 7 s (0-99): que tan suave o fuerte va el tramo.
+ *   Si cambia `videoId`, hay que volver a medir ese archivo.
+ * - El video no se muestra. Solo aparece si el navegador bloquea el arranque y
+ *   hace falta pulsar play dentro de el.
+ */
+interface Props {
+    videoId: string;
+    title: string;
+    artist: string;
+}
+
+const { videoId, title, artist } = Astro.props;
+---
+
+<div class="song-wash" aria-hidden="true"></div>
+
+<div class="song-frame" data-video={videoId} data-title={title} inert>
+    <div id="song-player"></div>
+</div>
+
+<div class="song-dock">
+    <p class="song-note" aria-hidden="true">{title} <span>{artist}</span></p>
+    <button type="button" class="song-toggle" data-state="idle" aria-label="Activar música" title="Activar música">
+        <span class="song-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+</div>
+
+<style>
+    .song-dock {
+        position: fixed;
+        left: clamp(1rem, 2.5vw, 2.25rem);
+        bottom: clamp(1rem, 2.5vw, 1.75rem);
+        z-index: 40;
+        display: flex;
+        /* El boton va primero a la vista; el titulo se asoma a su derecha. */
+        flex-direction: row-reverse;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    /* Nombre de la cancion: se asoma al activar la musica y se va solo. */
+    .song-note {
+        /* Estela del color de la burbuja, que nace debajo de ella y se
+           desvanece: sin esto no se leia al caer sobre un parrafo. */
+        display: flex;
+        align-items: center;
+        height: 46px;
+        margin: 0 0 0 -46px;
+        padding: 0 3.5rem 0 calc(46px + 0.75rem);
+        border-radius: 23px 0 0 23px;
+        background: linear-gradient(90deg, hsl(var(--vitra-color-accent-h) 22% 8% / 96%) 72%, transparent);
+        font-size: 0.8rem;
+        line-height: 1.3;
+        white-space: nowrap;
+        color: var(--moon);
+        opacity: 0;
+        transform: translateX(-8px);
+        transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .song-note span {
+        margin-left: 0.3rem;
+        color: var(--text-muted);
+    }
+
+    .song-note.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    .song-frame {
+        position: fixed;
+        left: clamp(1rem, 2.5vw, 2.25rem);
+        bottom: 5.5rem;
+        z-index: -1;
+        width: min(300px, calc(100vw - 2rem));
+        height: 200px;
+        overflow: hidden;
+        border-radius: 12px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .song-frame.needs-click {
+        z-index: 40;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* El iframe lo crea la API de YouTube, fuera del alcance de los estilos. */
+    .song-frame :global(iframe) {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    .song-toggle {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: hsl(var(--vitra-color-accent-h) 22% 10% / 92%);
+        box-shadow: 0 10px 28px rgb(0 0 0 / 40%);
+        cursor: pointer;
+        pointer-events: auto;
+        transition: background-color 0.2s ease;
+    }
+
+    .song-toggle:hover {
+        background: hsl(var(--vitra-color-accent-h) 24% 15% / 96%);
+    }
+
+    .song-toggle:focus-visible {
+        outline: 2px solid var(--mist);
+        outline-offset: 3px;
+    }
+
+    .song-bars {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 16px;
+    }
+
+    .song-bars i {
+        width: 4px;
+        height: 100%;
+        border-radius: 2px;
+        background: var(--mist);
+        /* Capa propia: al redibujarlas en su sitio quedaban pixeles sueltos. */
+        will-change: transform;
+        transform: scaleY(0.4);
+        transform-origin: 50% 100%;
+    }
+
+    /* En reposo, la silueta de un ecualizador; con la musica la mueve el script. */
+    .song-bars i:nth-child(2) {
+        transform: scaleY(0.8);
+    }
+
+    .song-bars i:nth-child(3) {
+        transform: scaleY(0.55);
+    }
+
+    .song-toggle[data-state="idle"] .song-bars,
+    .song-toggle[data-state="error"] .song-bars {
+        opacity: 0.65;
+    }
+
+    .song-toggle:hover .song-bars {
+        opacity: 1;
+    }
+
+    .song-toggle[data-state="loading"] .song-bars {
+        animation: song-loading 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes song-loading {
+        from { opacity: 0.3; }
+        to { opacity: 1; }
+    }
+
+    /* Marea de color sobre el fondo de toda la portada. El script solo mueve
+       opacity y transform, que no repintan. */
+    .song-wash {
+        position: fixed;
+        inset: -12%;
+        z-index: -1;
+        opacity: 0;
+        pointer-events: none;
+        will-change: opacity, transform;
+        background:
+            radial-gradient(45% 55% at 12% 75%, hsl(var(--vitra-color-accent-h) 65% 34% / 50%), transparent 70%),
+            radial-gradient(45% 55% at 88% 30%, hsl(var(--cool-accent-h) 65% 38% / 50%), transparent 70%);
+    }
+</style>
+
+<script>
+    type Hit = number[];
+    type Song = { level: number[]; voice: number[]; intensity: number[]; low: Hit[]; high: Hit[] };
+    type State = 'idle' | 'loading' | 'playing' | 'error';
+
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
+    const frameBox = $('.song-frame');
+    const toggle = $<HTMLButtonElement>('.song-toggle');
+    const note = $('.song-note');
+    const wash = $('.song-wash');
+
+    const LABELS: Record<State, string> = {
+        idle: 'Activar música',
+        loading: 'Cargando música',
+        playing: 'Detener música',
+        error: 'Música no disponible',
+    };
+
+    if (frameBox && toggle && note && wash) {
+        let player: any;
+        let state: State = 'idle';
+        let song: Song | undefined;
+        let noteTimer = 0;
+        let blockedTimer = 0;
+
+        const showVideo = (show: boolean) => {
+            frameBox.classList.toggle('needs-click', show);
+            frameBox.inert = !show;
+        };
+
+        const setState = (next: State) => {
+            const changed = next !== state;
+            state = next;
+            toggle.dataset.state = next;
+            toggle.setAttribute('aria-label', LABELS[next]);
+            toggle.title = LABELS[next];
+            window.clearTimeout(blockedTimer);
+            if (next === 'loading') {
+                blockedTimer = window.setTimeout(() => player && showVideo(true), 8000);
+                return;
+            }
+            showVideo(false);
+            if (!changed) return;
+            window.clearTimeout(noteTimer);
+            note.classList.toggle('is-visible', next === 'playing');
+            if (next === 'playing') {
+                noteTimer = window.setTimeout(() => note.classList.remove('is-visible'), 5000);
+                startReaction();
+            }
+        };
+
+        /* ---- Reproductor ---- */
+        const loadApi = () =>
+            new Promise<any>((resolve, reject) => {
+                const w = window as any;
+                if (w.YT?.Player) return resolve(w.YT);
+                w.onYouTubeIframeAPIReady = () => resolve(w.YT);
+                const script = document.createElement('script');
+                script.src = 'https://www.youtube.com/iframe_api';
+                script.onerror = () => {
+                    script.remove();
+                    reject(new Error('YouTube no respondio'));
+                };
+                document.head.append(script);
+            });
+
+        const fail = () => {
+            player?.destroy?.();
+            player = undefined;
+            setState('error');
+        };
+
+        const start = async () => {
+            setState('loading');
+            if (player?.playVideo) {
+                player.playVideo();
+                return;
+            }
+            try {
+                const [YT, data] = await Promise.all([loadApi(), import('../data/until-i-drown.json')]);
+                song = data.default;
+                // Se pulso "detener" mientras cargaba, o ya hay reproductor.
+                if (state !== 'loading' || player) return;
+                player = new YT.Player('song-player', {
+                    host: 'https://www.youtube-nocookie.com',
+                    videoId: frameBox.dataset.video,
+                    playerVars: { autoplay: 1, playsinline: 1, rel: 0, loop: 1, playlist: frameBox.dataset.video },
+                    events: {
+                        onReady: (e: any) => {
+                            e.target.getIframe().title = `${frameBox.dataset.title}, reproductor de YouTube`;
+                            if (state === 'loading') e.target.playVideo();
+                            else e.target.pauseVideo();
+                        },
+                        onStateChange: (e: any) => {
+                            if (e.data === YT.PlayerState.PLAYING) {
+                                if (state === 'idle') e.target.pauseVideo();
+                                else setState('playing');
+                            } else if (e.data === YT.PlayerState.PAUSED) setState('idle');
+                        },
+                        onError: fail,
+                    },
+                });
+            } catch {
+                fail();
+            }
+        };
+
+        toggle.addEventListener('click', () => {
+            if (state === 'playing' || state === 'loading') {
+                setState('idle');
+                player?.pauseVideo?.();
+            } else start();
+        });
+
+        /* ---- Reaccion del fondo ---- */
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const moon = $('#home .vitra-scenery-halo');
+        const glow = $('.hero-glow');
+        const far = $('#home .vitra-scenery-ridge-far');
+        const mid = $('#home .vitra-scenery-ridge-mid');
+        const stars = [...document.querySelectorAll<HTMLElement>('.hero-sparkles i')];
+        const bars = [...document.querySelectorAll<HTMLElement>('.song-bars i')];
+
+        let raf = 0;
+        let last = 0;
+        let energy = 0;
+        let songTime = 0;
+        let reported = -1;
+        let star = 0;
+        let lastHigh = -1;
+        let lastFlash = -10;
+
+        // Entre lecturas del reproductor se avanza con el reloj y se corrige
+        // poco a poco; un salto grande (bucle, buffer) se toma tal cual.
+        const syncTime = (dt: number) => {
+            const t = player?.getCurrentTime?.() ?? 0;
+            if (t === reported) {
+                songTime += dt;
+                return;
+            }
+            reported = t;
+            const error = t - (songTime + dt);
+            songTime += dt + (Math.abs(error) > 0.15 ? error : error * 0.2);
+        };
+
+        // Ultimo golpe en o antes de `t` (busqueda binaria: admite saltos).
+        const lastHit = (hits: Hit[], t: number): Hit | undefined => {
+            let lo = 0;
+            let hi = hits.length;
+            while (lo < hi) {
+                const m = (lo + hi) >> 1;
+                if (hits[m][0] / 100 <= t) lo = m + 1;
+                else hi = m;
+            }
+            return hits[lo - 1];
+        };
+
+        // Sube y cae en unas decimas, como el propio sonido. En los tramos
+        // suaves sube mas despacio y tarda mas en irse: respira, no golpea.
+        const pulse = (hit: Hit | undefined, t: number, decay: number, force: number) => {
+            if (!hit) return 0;
+            const age = t - hit[0] / 100;
+            const attack = 0.12 - 0.1 * force;
+            return (hit[1] / 99) * Math.min(1, age / attack) * Math.exp(-decay * (0.5 + 0.5 * force) * age);
+        };
+
+        const curve = (values: number[], t: number, rate = 10) => {
+            const x = Math.max(0, t * rate);
+            const i = Math.min(Math.floor(x), values.length - 1);
+            const next = values[Math.min(i + 1, values.length - 1)];
+            return (values[i] + (next - values[i]) * Math.min(x - i, 1)) / 99;
+        };
+
+        // Una estrella distinta por cada golpe fuerte de agudos.
+        const flash = (strength: number) => {
+            const el = stars[(star = (star + 3) % stars.length)];
+            el?.animate(
+                [
+                    { opacity: 0, transform: 'scale(0.4)' },
+                    { opacity: 0.45 + 0.55 * strength, transform: `scale(${0.9 + strength * 0.6})`, offset: 0.12 },
+                    { opacity: 0, transform: 'scale(0.4)' },
+                ],
+                { duration: 620, easing: 'ease-out' },
+            );
+        };
+
+        const paint = (gain: number, level: number, voice: number, rawLow: number, high: number) => {
+            const low = rawLow * gain;
+            wash.style.opacity = (energy * Math.min(1, 0.08 + 0.62 * level * gain + 0.3 * low)).toFixed(3);
+            wash.style.transform = `scale(${(1 + 0.05 * low).toFixed(4)})`;
+            if (moon) moon.style.scale = (1 + energy * 0.06 * low).toFixed(4);
+            if (glow) {
+                glow.style.opacity = (energy * Math.min(1, 0.05 + 0.3 * level * gain + 0.7 * low)).toFixed(3);
+                glow.style.transform = `translate(-50%, -50%) scale(${(0.85 + 0.15 * level + 0.2 * low).toFixed(4)})`;
+            }
+            if (far) far.style.scale = `1 ${(1 + energy * 0.12 * voice * gain).toFixed(4)}`;
+            if (mid) mid.style.scale = `1 ${(1 + energy * 0.05 * low).toFixed(4)}`;
+            // Las barras son pequenas: siguen la musica sin atenuarse tanto.
+            [rawLow, voice, high].forEach((v, i) => {
+                if (bars[i]) bars[i].style.transform = `scaleY(${(0.25 + 0.75 * v * (0.5 + 0.5 * gain)).toFixed(3)})`;
+            });
+        };
+
+        const tick = (now: number) => {
+            const dt = Math.min((now - last) / 1000, 0.1);
+            last = now;
+            const playing = state === 'playing';
+            energy += ((playing ? 1 : 0) - energy) * Math.min(dt * 3, 1);
+
+            if (song) {
+                if (playing) syncTime(dt);
+                // Cada valor cubre 7 s; medio tramo de desfase lo centra.
+                const force = curve(song.intensity, songTime - 3.5, 1 / 7);
+                const gain = 0.12 + 0.88 * force;
+                const lowHit = lastHit(song.low, songTime);
+                const highHit = lastHit(song.high, songTime);
+                if (playing && highHit && highHit[0] !== lastHigh) {
+                    lastHigh = highHit[0];
+                    // En lo suave, una estrella cada par de segundos; en lo
+                    // fuerte, una por golpe.
+                    const rest = Math.abs(songTime - lastFlash);
+                    if (highHit[1] > 60 && songTime - highHit[0] / 100 < 0.1 && rest > 2.9 - 2.5 * force) {
+                        lastFlash = songTime;
+                        flash(gain);
+                    }
+                }
+                paint(
+                    gain,
+                    curve(song.level, songTime),
+                    curve(song.voice, songTime),
+                    pulse(lowHit, songTime, 6, force),
+                    pulse(highHit, songTime, 8, force),
+                );
+            }
+
+            if (playing || energy > 0.004) raf = requestAnimationFrame(tick);
+            else {
+                raf = 0;
+                energy = 0;
+                paint(0, 0, 0, 0, 0);
+                // Las barras vuelven a su silueta de reposo.
+                bars.forEach((bar) => (bar.style.transform = ''));
+            }
+        };
+
+        function startReaction() {
+            if (calm.matches || raf) return;
+            last = performance.now();
+            raf = requestAnimationFrame(tick);
+        }
+    }
+</script>

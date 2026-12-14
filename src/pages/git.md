@@ -12,8 +12,6 @@ buttonText: git push
 
 Git es un sistema de control de versiones (VCS) que rastrea los cambios en tus archivos. Permite a múltiples personas trabajar en un proyecto simultáneamente sin pisarse los pies, y facilita volver a versiones anteriores.
 
-<br>
-
 ### Flujo de trabajo típico
 
 1. Crear o clonar un repositorio (`git init` / `git clone`).
@@ -24,10 +22,6 @@ Git es un sistema de control de versiones (VCS) que rastrea los cambios en tus a
 6. Compartir cambios (`git push`, `git pull`).
 7. Integrar cambios (`git merge`, `git rebase`, pull request).
 
-<br>
-<hr>
-<br>
-
 ## Glosario
 
 - **Repositorio:** Directorio con tu proyecto y su historial.
@@ -37,10 +31,6 @@ Git es un sistema de control de versiones (VCS) que rastrea los cambios en tus a
 - **Pull Request:** Solicitud formal para fusionar cambios.
 - **Rebase:** Reaplicar commits sobre otra rama para un historial más lineal.
 - **Stash:** Guardar cambios temporalmente sin comprometer.
-
-<br>
-<hr>
-<br>
 
 ## Configuración Inicial
 
@@ -54,10 +44,6 @@ $ git config --list
 
 Esto asegura que Git sepa quién realiza cada commit. `--global` aplica a todos los repositorios. Para un repositorio específico, omite `--global` y configúralo localmente.
 
-<br>
-<hr>
-<br>
-
 ## Comandos Básicos
 
 - `git init`: Crea la carpeta `.git` (historial) en el directorio actual.
@@ -65,8 +51,6 @@ Esto asegura que Git sepa quién realiza cada commit. `--global` aplica a todos 
 - `git add [archivo]`: Prepara cambios para el próximo commit.
 - `git commit -m "mensaje"`: Guarda los cambios preparados con un mensaje descriptivo.
 - `git log --oneline`: Lista el historial de commits en una línea cada uno.
-
-<br>
 
 **Ejemplo guiado:**
 
@@ -81,10 +65,6 @@ $ git status
 $ git commit -m "Agregar archivo inicial"
 $ git log --oneline
 ```
-
-<br>
-<hr>
-<br>
 
 ## Operaciones Avanzadas
 
@@ -103,8 +83,6 @@ $ git rebase --continue
 
 _Advertencia:_ No reescribas ramas compartidas.
 
-<br>
-
 ### Cherry-pick
 
 Aplica un solo commit a tu rama actual.
@@ -114,8 +92,6 @@ $ git log --oneline
 $ git cherry-pick <SHA_del_commit>
 # Resolver y confirmar
 ```
-
-<br>
 
 ### Stash
 
@@ -128,8 +104,6 @@ $ git stash list
 $ git stash pop
 ```
 
-<br>
-
 ### Squash Commits
 
 Combina múltiples commits en uno solo durante un rebase interactivo.
@@ -138,10 +112,6 @@ Combina múltiples commits en uno solo durante un rebase interactivo.
 $ git rebase -i HEAD~3
 # Marca 'squash' en los commits a combinar
 ```
-
-<br>
-<hr>
-<br>
 
 ## Workflows Colaborativos y Flujo de Ramas
 
@@ -174,8 +144,6 @@ git merge feature/login
 git push origin main
 ```
 
-<br>
-
 ### Gitflow
 
 Gitflow es un modelo popular para gestionar releases, features y hotfixes:
@@ -202,10 +170,6 @@ git flow hotfix finish corregir-bug
 
 Este flujo genera ramas `feature/*`, `release/*` y `hotfix/*`, manteniendo `develop` y `master` limpias.
 
-<br>
-<hr>
-<br>
-
 ## Revisión y Comparación de Cambios
 
 Antes de crear commits o durante las revisiones de código, es vital inspeccionar lo que ha cambiado, qué está preparado y cómo difiere del historial.
@@ -217,16 +181,12 @@ $ git status
 # Muestra archivos modificados, no rastreados y preparados para commit.
 ```
 
-<br>
-
 ### Comparar cambios no preparados
 
 ```bash
 $ git diff
 # Muestra las diferencias entre el working directory y el índice (staging area).
 ```
-
-<br>
 
 ### Comparar cambios preparados
 
@@ -235,16 +195,12 @@ $ git diff --staged
 # Muestra las diferencias entre el índice y el último commit.
 ```
 
-<br>
-
 ### Ver un commit específico
 
 ```bash
 $ git show <SHA_del_commit>
 # Muestra los cambios introducidos por ese commit.
 ```
-
-<br>
 
 ### Historial con diferencias
 
@@ -253,16 +209,12 @@ $ git log -p
 # Incluye el patch (diff) junto a cada commit en el historial.
 ```
 
-<br>
-
 ### Responsables de líneas
 
 ```bash
 $ git blame archivo.txt
 # Muestra qué commit y autor modificó cada línea del archivo.
 ```
-
-<br>
 
 ### Bisect para encontrar errores
 
@@ -275,19 +227,11 @@ $ git bisect good <SHA_del_commit_anterior>
 # Git recorrerá commits; marca cada estado con 'good' o 'bad' hasta hallar el culpable.
 ```
 
-<br>
-<hr>
-<br>
-
 ## Recursos Adicionales
 
 - **Documentación:** [git-scm.com](https://git-scm.com/doc)
 - **Tutoriales Interactivos:** [Learn Git Branching](https://learngitbranching.js.org/)
 - **Guías:** [GitHub Guides](https://guides.github.com/), [Atlassian Git](https://www.atlassian.com/git)
 - **Hojas de Referencia:** [FreeCodeCamp Cheat Sheet](https://www.freecodecamp.org/news/git-cheat-sheet/)
-
-<br>
-<hr>
-<br>
 
 Aprender Git es una inversión clave para desarrolladores.

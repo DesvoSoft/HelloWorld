@@ -1,22 +1,71 @@
 ---
 import Layout from './Layout.astro';
 import '../styles/page-specific/info-pages.css';
+import '../styles/page-specific/guide.css';
+import { guides, guideHref } from '../data/guides';
 
-const { frontmatter } = Astro.props;
+const { frontmatter, headings = [] } = Astro.props;
+
+// Indice: las secciones (h2) y sus temas (h3). Mas abajo seria ruido.
+const toc = (headings as { depth: number; slug: string; text: string }[]).filter(
+	(h) => h.depth === 2 || h.depth === 3,
+);
+
+// Anterior / siguiente segun el orden de src/data/guides.ts.
+const slug = Astro.url.pathname.replace(import.meta.env.BASE_URL, '').replace(/\/$/, '');
+const index = guides.findIndex((g) => g.slug === slug);
+const prev = index > 0 ? guides[index - 1] : undefined;
+const next = index >= 0 && index < guides.length - 1 ? guides[index + 1] : undefined;
 ---
 
 <Layout title={frontmatter.title} description={frontmatter.description}>
-    <main class="vitra-container">
-        <slot />
-        
-        {frontmatter.videoUrl && frontmatter.buttonText && (
-            <>
+    <main class="vitra-container guide-shell">
+        <article class="guide-content">
+            <slot />
+
+            {(prev || next) && (
+                <nav class="guide-pager" aria-label="Otras guías">
+                    {prev ? (
+                        <a href={guideHref(prev.slug)} class="guide-pager-link vitra-glass" rel="prev">
+                            <span class="guide-pager-dir">Anterior</span>
+                            <span class="guide-pager-name">{prev.label}</span>
+                        </a>
+                    ) : <span />}
+                    {next && (
+                        <a href={guideHref(next.slug)} class="guide-pager-link guide-pager-next vitra-glass" rel="next">
+                            <span class="guide-pager-dir">Siguiente</span>
+                            <span class="guide-pager-name">{next.label}</span>
+                        </a>
+                    )}
+                </nav>
+            )}
+
+            {frontmatter.videoUrl && frontmatter.buttonText && (
                 <section class="video-cta">
                     <button id="playButton" class="vitra-btn vitra-btn-gradient vitra-btn-lg vitra-hover-lift vitra-hover-glow">
                         {frontmatter.buttonText}
                     </button>
                 </section>
+            )}
+        </article>
 
+        {toc.length > 1 && (
+            <aside class="guide-toc">
+                <nav aria-label="En esta página">
+                    <p class="guide-toc-title">En esta página</p>
+                    <ol>
+                        {toc.map((h) => (
+                            <li class={`depth-${h.depth}`}>
+                                <a href={`#${h.slug}`}>{h.text}</a>
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
+            </aside>
+        )}
+
+        {frontmatter.videoUrl && frontmatter.buttonText && (
+            <>
                 <div id="videoBackground" class="video-embed"></div>
 
                 <script define:vars={{ videoUrl: frontmatter.videoUrl }}>
@@ -38,6 +87,73 @@ const { frontmatter } = Astro.props;
         )}
     </main>
 </Layout>
+
+<script>
+    // Boton de copiar en cada bloque de codigo. El <pre> hace scroll horizontal,
+    // asi que el boton va en un envoltorio que no se desplaza con el texto.
+    document.querySelectorAll<HTMLPreElement>('.guide-content pre').forEach((pre) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block';
+        pre.replaceWith(wrap);
+        wrap.append(pre);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy';
+        button.textContent = 'Copiar';
+        button.setAttribute('aria-label', 'Copiar código');
+        wrap.append(button);
+
+        let timer: number | undefined;
+        button.addEventListener('click', async () => {
+            const code = pre.querySelector('code') ?? pre;
+            try {
+                await navigator.clipboard.writeText(code.textContent ?? '');
+                button.textContent = 'Copiado';
+            } catch {
+                button.textContent = 'No se pudo';
+            }
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => (button.textContent = 'Copiar'), 1600);
+        });
+    });
+
+    // Resalta en el indice la seccion que se esta leyendo.
+    const links = new Map<string, HTMLAnchorElement>();
+    document.querySelectorAll<HTMLAnchorElement>('.guide-toc a').forEach((a) => {
+        links.set(decodeURIComponent(a.hash.slice(1)), a);
+    });
+
+    if (links.size && 'IntersectionObserver' in window) {
+        const visible = new Set<string>();
+        const order = [...links.keys()];
+        const setActive = () => {
+            const id = order.find((key) => visible.has(key));
+            if (!id) return;
+            links.forEach((a, key) => {
+                if (key === id) a.setAttribute('aria-current', 'true');
+                else a.removeAttribute('aria-current');
+            });
+        };
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) visible.add(entry.target.id);
+                    else visible.delete(entry.target.id);
+                }
+                setActive();
+            },
+            // Cuenta como "actual" el encabezado que esta en el tercio superior.
+            { rootMargin: '-80px 0px -65% 0px' },
+        );
+
+        order.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) observer.observe(el);
+        });
+    }
+</script>
 
 <style>
     .video-cta {

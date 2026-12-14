@@ -24,15 +24,9 @@ Comparan dos valores y devuelven un valor booleano (`true` o `false`). Incluyen 
 
 Se usan para combinar condiciones. Incluyen `&&` (y lógico), `||` (o lógico), y `!` (no lógico).
 
-<br>
-<hr>
-<br>
-
 ### Variables y Tipos de Datos
 
 Java es un lenguaje **fuertemente tipado**: toda variable debe declarar su tipo antes de usarse.
-
-<br>
 
 #### Tipos primitivos:
 
@@ -40,8 +34,6 @@ Java es un lenguaje **fuertemente tipado**: toda variable debe declarar su tipo 
 - Flotantes | `float`, `double` | Números con parte decimal
 - Caracteres | `char` | Un solo carácter Unicode
 - Booleanos | `boolean` | `true` o `false`
-
-<br>
 
 #### Declaración de variables:
 
@@ -53,17 +45,11 @@ boolean esActivo = true;
 String nombre = "Java"; // tipo referencia, no primitivo
 ```
 
-<br>
-<hr>
-<br>
-
 ### Estructuras de Datos
 
 #### Arreglos (Arrays)
 
 Colecciones de tamaño fijo que almacenan elementos del mismo tipo.
-
-<br>
 
 ##### Declaración y uso:
 
@@ -72,8 +58,6 @@ int[] numeros = {1, 2, 3, 4, 5};
 double[] temperaturas = new double[3];
 temperaturas[0] = 36.5;
 ```
-
-<br>
 
 #### ArrayList
 
@@ -89,17 +73,11 @@ nombres.remove("Ana");
 System.out.println(nombres.size()); // 1
 ```
 
-<br>
-<hr>
-<br>
-
 ### Control de Flujo
 
 #### Condicionales
 
 Estructura `if`, `else if`, `else`: permiten ejecutar código basado en ciertas condiciones.
-
-<br>
 
 ##### Ejemplo básico:
 
@@ -115,10 +93,6 @@ if (calificacion >= 90) {
 }
 ```
 
-<br>
-<hr>
-<br>
-
 ### Bucles
 
 #### Ciclo while
@@ -133,8 +107,6 @@ while (contador <= 5) {
 }
 ```
 
-<br>
-
 #### Ciclo for
 
 Se utiliza para iterar un número determinado de veces.
@@ -144,8 +116,6 @@ for (int i = 0; i < 5; i++) {
     System.out.println("Iteración: " + i);
 }
 ```
-
-<br>
 
 #### For-each
 
@@ -158,15 +128,9 @@ for (int n : numeros) {
 }
 ```
 
-<br>
-<hr>
-<br>
-
 ### Clases y Objetos (POO)
 
 Java es un lenguaje **orientado a objetos** desde su diseño: casi todo el código vive dentro de una clase. Un objeto es una instancia de una clase y contiene estado (atributos) y comportamiento (métodos).
-
-<br>
 
 #### Definición de una clase y creación de objetos
 
@@ -189,8 +153,6 @@ public class Persona {
 Persona p = new Persona("Ana", 30);
 p.saludar();
 ```
-
-<br>
 
 #### Constructores en profundidad
 
@@ -236,8 +198,6 @@ Producto p4 = new Producto(p2); // copia
 - Si no se define ningún constructor, Java provee un **constructor por defecto** sin parámetros.
 - En cuanto se define al menos un constructor, el por defecto **desaparece**.
 
-<br>
-
 #### Herencia con super()
 
 ```java
@@ -256,8 +216,6 @@ public class Empleado extends Persona {
     }
 }
 ```
-
-<br>
 
 #### Miembros estáticos (static)
 
@@ -283,8 +241,6 @@ new Configuracion();
 new Configuracion();
 System.out.println(Configuracion.getContador()); // 2
 ```
-
-<br>
 
 #### Enums
 
@@ -316,8 +272,6 @@ EstadoPedido ep = EstadoPedido.ENTREGADO;
 System.out.println(ep.getCodigo()); // 2
 ```
 
-<br>
-
 #### Records (Java 14+)
 
 Los `record` son clases inmutables que generan automáticamente constructor, getters, `equals()`, `hashCode()` y `toString()`.
@@ -337,8 +291,6 @@ public record PersonaRecord(String nombre, int edad) {
     }
 }
 ```
-
-<br>
 
 #### Modificadores de acceso y paquetes
 
@@ -360,11 +312,7 @@ public class Usuario {
 }
 ```
 
-<br>
-
 #### Los cuatro pilares de la POO
-
-<br>
 
 ##### 1. Encapsulamiento
 
@@ -392,8 +340,6 @@ public class CuentaBancaria {
 }
 ```
 
-<br>
-
 ##### 2. Herencia
 
 Una clase (`extends`) reutiliza y extiende atributos y métodos de otra. Java solo permite herencia simple (una sola clase padre).
@@ -413,8 +359,6 @@ public class Perro extends Animal {
     }
 }
 ```
-
-<br>
 
 ##### 3. Polimorfismo
 
@@ -442,8 +386,6 @@ public class Calculadora {
     public int sumar(int a, int b, int c) { return a + b + c; }
 }
 ```
-
-<br>
 
 ##### 4. Abstracción
 
@@ -485,15 +427,9 @@ public class Avion extends Vehiculo implements Volable {
 
 **Diferencia clave:** `abstract class` puede tener estado (atributos) y constructores; `interface` solo define comportamiento (hasta Java 7). Desde Java 8, las interfaces pueden tener métodos `default` y `static`.
 
-<br>
-<hr>
-<br>
-
 ### Manejo de Memoria: Stack, Heap y Recolección de Basura
 
 Java no tiene **punteros explícitos** como C/C++. En su lugar, usa **referencias** a objetos. El JVM gestiona la memoria automáticamente.
-
-<br>
 
 #### Stack vs Heap
 
@@ -514,8 +450,6 @@ public class MemoriaEjemplo {
 }     // los objetos en heap se reciclan cuando el GC determina que ya no hay referencias
 ```
 
-<br>
-
 #### Paso por valor (pass-by-value)
 
 Java **siempre** pasa argumentos por valor. Para primitivos se pasa el valor; para objetos se pasa el valor de la referencia (no el objeto en sí).
@@ -534,8 +468,6 @@ System.out.println(a); // 5 (sin cambios)
 System.out.println(b); // "Hola mundo" (el objeto fue modificado)
 ```
 
-<br>
-
 #### Garbage Collector (GC)
 
 El GC de Java elimina automáticamente objetos que ya no tienen referencias alcanzables.
@@ -547,8 +479,6 @@ p = null; // el objeto Persona("Ana",30) queda elegible para GC
 // También se sugiere explícitamente (no obliga):
 System.gc();
 ```
-
-<br>
 
 #### null, NullPointerException y Optional
 
@@ -563,8 +493,6 @@ Optional<String> nombreOpt = Optional.ofNullable(obtenerNombre());
 String nombre = nombreOpt.orElse("Invitado");
 ```
 
-<br>
-
 #### Referencias: comparación vs igualdad
 
 ```java
@@ -578,15 +506,9 @@ System.out.println(a.equals(b)); // true  (mismo contenido)
 - `==` compara **referencias** (direcciones de memoria).
 - `.equals()` compara **contenido** (debe estar sobreescrito en la clase).
 
-<br>
-<hr>
-<br>
-
 ### Funciones (Métodos)
 
 En Java, las funciones se llaman **métodos** y siempre pertenecen a una clase.
-
-<br>
 
 #### Método con valor de retorno:
 
@@ -598,10 +520,6 @@ public static int suma(int a, int b) {
 int resultado = suma(3, 5);
 System.out.println("Resultado: " + resultado);
 ```
-
-<br>
-<hr>
-<br>
 
 ### Entrada y Salida
 
@@ -627,15 +545,9 @@ public class Main {
 }
 ```
 
-<br>
-<hr>
-<br>
-
 ### Swing - Interfaces Gráficas
 
 Swing es el toolkit de GUI (Interfaz Gráfica de Usuario) de Java. Permite crear ventanas, botones, formularios y manejar eventos del usuario.
-
-<br>
 
 #### Ventana básica (JFrame)
 
@@ -651,8 +563,6 @@ public class VentanaBasica {
     }
 }
 ```
-
-<br>
 
 #### Componentes comunes
 
@@ -694,8 +604,6 @@ public class ComponentesDemo {
 }
 ```
 
-<br>
-
 #### Manejo de eventos (ActionListener)
 
 ```java
@@ -736,8 +644,6 @@ public class EventosDemo {
 }
 ```
 
-<br>
-
 #### Layout Managers
 
 Controlan cómo se distribuyen los componentes dentro de un contenedor.
@@ -755,8 +661,6 @@ panel.add(new JButton("Norte"), BorderLayout.NORTH);
 panel.add(new JButton("Centro"), BorderLayout.CENTER);
 panel.add(new JButton("Sur"), BorderLayout.SOUTH);
 ```
-
-<br>
 
 #### Calculadora básica con Swing
 
@@ -830,10 +734,6 @@ public class CalculadoraSwing {
 }
 ```
 
-<br>
-<hr>
-<br>
-
 ### Compilación y Ejecución
 
 #### Compilar y ejecutar con javac/java:
@@ -842,10 +742,6 @@ public class CalculadoraSwing {
 javac Main.java
 java Main
 ```
-
-<br>
-<hr>
-<br>
 
 ## Temas Avanzados
 
@@ -890,8 +786,6 @@ public static double sumarNumeros(List<? extends Number> numeros) {
 }
 ```
 
-<br>
-
 ### Expresiones Lambda y API Stream
 
 Las **lambdas** (Java 8+) permiten tratar funciones como argumentos. Los **Streams** permiten procesar colecciones de forma declarativa.
@@ -934,8 +828,6 @@ double promedio = estudiantes.stream()
     .average()
     .orElse(0);
 ```
-
-<br>
 
 ### Manejo de Excepciones
 
@@ -984,8 +876,6 @@ public void retirar(double monto) throws SaldoInsuficienteException {
     saldo -= monto;
 }
 ```
-
-<br>
 
 ### Hilos y Concurrencia
 
@@ -1050,8 +940,6 @@ class Contador {
 }
 ```
 
-<br>
-
 ### Colecciones Avanzadas (Java Collections Framework)
 
 ```java
@@ -1091,8 +979,6 @@ Collections.max(nums);
 Collections.min(nums);
 ```
 
-<br>
-
 ### Anotaciones (Annotations)
 
 Las anotaciones proveen metadatos sobre el código y pueden procesarse en tiempo de compilación o ejecución.
@@ -1121,10 +1007,6 @@ public class Servicio {
     }
 }
 ```
-
-<br>
-<hr>
-<br>
 
 ## Próximos Pasos
 

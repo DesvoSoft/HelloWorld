@@ -1,8 +1,14 @@
 ---
+import SongPlayer from '../components/SongPlayer.astro';
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import { guides, guideHref } from '../data/guides';
 import '../styles/page-specific/home.css';
 import '../styles/page-specific/info-pages.css';
+import shotZeroBlockBridge from '../assets/projects/zeroblockbridge.png';
+import shotVitra from '../assets/projects/vitra.jpg';
+import shotY2obi from '../assets/projects/y2obi.png';
+import shotVisualRoadmap from '../assets/projects/visual-roadmap.png';
 import gallery1 from '../assets/gallery/1.webp';
 import gallery2 from '../assets/gallery/2.webp';
 import gallery3 from '../assets/gallery/3.webp';
@@ -15,6 +21,22 @@ import gallery9 from '../assets/gallery/9.webp';
 import gallery10 from '../assets/gallery/10.webp';
 
 const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery6, gallery7, gallery8, gallery9, gallery10];
+
+// Destellos del cielo del hero: cada uno brilla algo mas de un segundo en un
+// ciclo de 10-19 s, con retrasos distintos. En promedio aparece uno cada
+// segundo y medio, en un punto distinto, sin encenderse varios en bloque.
+const sparkles = [
+  { x: 12.5, y: 12, delay: 1, dur: 11, size: 1.3 },
+  { x: 36, y: 7, delay: 4, dur: 14, size: 1.6 },
+  { x: 55, y: 20, delay: 7, dur: 12, size: 1.2 },
+  { x: 6, y: 31, delay: 9, dur: 17, size: 1.5 },
+  { x: 45, y: 33, delay: 2.5, dur: 19, size: 1.2 },
+  { x: 94, y: 27, delay: 5.5, dur: 13, size: 1.4 },
+  { x: 24, y: 24, delay: 11, dur: 16, size: 1.6 },
+  { x: 65, y: 9, delay: 8, dur: 18, size: 1.3 },
+  { x: 19, y: 40, delay: 13, dur: 15, size: 1.2 },
+  { x: 70, y: 36, delay: 0, dur: 10, size: 1.2 },
+];
 ---
 
 <Layout title="Hello World" useSwiper={true}>
@@ -23,16 +45,21 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
             <div class="vitra-scenery-sky" aria-hidden="true"></div>
             <div class="vitra-scenery-clouds" aria-hidden="true"></div>
             <div class="vitra-scenery-stars" aria-hidden="true"></div>
+            <div class="hero-sparkles" aria-hidden="true">
+                {sparkles.map((st) => (
+                    <i style={`--x:${st.x}%;--y:${st.y}%;--d:${st.delay}s;--t:${st.dur}s;--s:${st.size}`}></i>
+                ))}
+            </div>
+            <div class="hero-glow" aria-hidden="true"></div>
             <div class="vitra-scenery-halo" aria-hidden="true"></div>
             <div class="vitra-scenery-ridge-far" aria-hidden="true"></div>
             <div class="vitra-scenery-ridge-mid" aria-hidden="true"></div>
             <div class="vitra-scenery-ridge-near" aria-hidden="true"></div>
             <div class="vitra-scenery-grain" aria-hidden="true"></div>
             <div class="hero-inner">
-                <p class="hero-kicker">Desarrollador &amp; eterno aprendiz</p>
-                <h1 class="vitra-gradient-text">Hola Mundo</h1>
+                <h1 class="vitra-gradient-text">Hello World</h1>
                 <p class="hero-lead">
-                    Bienvenido a Hello World: un espacio para compartir fundamentos de programación y explorar la evolución digital.
+                    Hello World es un espacio para compartir fundamentos de programación y explorar la evolución digital.
                 </p>
                 <p class="hero-sub">
                     Nació como práctica de Git y GitHub, y hoy crece con contenido conciso y práctico para quienes están comenzando o quieren reforzar lo básico.
@@ -40,7 +67,9 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
             </div>
         </section>
 
-        <section class="reveal-left content-section">
+        <SongPlayer videoId="ePkVE1to59Y" title="Until I Drown" artist="Tears For Fears" />
+
+        <section id="about" class="reveal-left content-section">
             <div class="section-inner about-card">
                 <h2>Acerca</h2>
 
@@ -49,49 +78,104 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
                 </p>
 
                 <p>
-                    Me interesa explorar temas como el diseño web, el desarrollo de videojuegos y el uso de nuevas tecnologías. Cada proyecto es una oportunidad para aprender algo nuevo, y me encantaría que este sitio también sea útil para ti.
-                    Puedes encontrar el código del sitio en:
+                    Somos un instante de luz entre los eternos silencios del vacío. Mi lapso transcurre entre el desarrollo con IA, el vibecoding, el edge computing y el desarrollo de juegos, explorando la rápida evolución de las tecnologías. Nos toca adaptarnos a esta nueva era, en la que las computadoras aprendieron a hablar.
                 </p>
 
-                <a href="https://github.com/DesvoSoft/HelloWorld" class="vitra-btn vitra-btn-glass github-link" target="_blank" rel="noopener">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 .5C5.73.5.98 5.24.98 11.5c0 5.02 3.26 9.28 7.77 10.78.57.1.78-.25.78-.55l-.01-2.14c-3.16.69-3.83-1.36-3.83-1.36-.52-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.51-2.52-.29-5.17-1.26-5.17-5.6 0-1.24.44-2.25 1.17-3.05-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.23 2.75.12 3.04.73.8 1.17 1.81 1.17 3.05 0 4.35-2.65 5.31-5.18 5.59.41.36.77 1.06.77 2.14l-.01 3.17c0 .31.2.66.79.55A11.5 11.5 0 0 0 23.02 11.5C23.02 5.24 18.27.5 12 .5Z"/>
-                    </svg>
-                    <span>GitHub</span>
-                </a>
+                <p>
+                    Nadie sabe bien hacia dónde va todo esto, y quizás ahí está la gracia: crear también es una forma de hacer preguntas. Cada proyecto es una oportunidad para aprender algo nuevo, y me encantaría que este sitio también le sea útil a otras personas curiosas o apasionadas por este mundo.
+                </p>
+            </div>
+        </section>
+
+        <section id="guides" class="reveal content-section">
+            <div class="section-inner wide-inner">
+                <h2>Guías</h2>
+                <p class="section-lead">Fundamentos para empezar o repasar lo básico de cada lenguaje y herramienta.</p>
+                <div class="swiper guides-swiper">
+                    <div class="swiper-wrapper">
+                        {/* Dos vueltas de la lista: con solo cuatro tarjetas el
+                            loop de Swiper no tiene suficientes para girar sin
+                            huecos. La segunda vuelta queda fuera del arbol de
+                            accesibilidad para no anunciar cada guia dos veces. */}
+                        {[0, 1].flatMap((round) => guides.map((g) => (
+                            <div class="swiper-slide" aria-hidden={round === 1 ? 'true' : undefined}>
+                                <a href={guideHref(g.slug)} class="guide-card" tabindex={round === 1 ? -1 : undefined}>
+                                    <span class="guide-card-bar" aria-hidden="true">
+                                        <span class="guide-card-dots"><i></i><i></i><i></i></span>
+                                        <span class="guide-card-file">{g.file}</span>
+                                    </span>
+                                    <span class="guide-card-body">
+                                        <span class="guide-card-name">{g.label}</span>
+                                        <span class="guide-card-blurb">{g.blurb}</span>
+                                        <code class="guide-card-snippet" aria-hidden="true"><span class="guide-card-prompt">&gt;</span> {g.snippet}</code>
+                                    </span>
+                                </a>
+                            </div>
+                        )))}
+                    </div>
+                    <div class="guides-pagination" aria-hidden="true"></div>
+                </div>
             </div>
         </section>
 
         <section id="projects" class="reveal content-section">
-            <div class="section-inner projects-inner">
+            <div class="section-inner wide-inner">
                 <h2>Proyectos principales</h2>
                 <div class="project-grid">
-                    <a href="https://desvosoft.github.io/ZeroBlockBridge/" target="_blank" rel="noopener" class="project-card vitra-glass">
+                    <a href="https://desvosoft.github.io/ZeroBlockBridge/" target="_blank" rel="noopener" class="project-card">
+                        <span class="project-preview" aria-hidden="true">
+                            <Image src={shotZeroBlockBridge} alt="" widths={[360, 720]} sizes="360px" loading="lazy" />
+                            <span class="project-preview-caption">GUI v2.3.0</span>
+                        </span>
                         <div class="project-card-head">
                             <h3>ZeroBlockBridge</h3>
-                            <span class="project-lang"><span class="project-lang-dot" data-lang="python"></span>Python</span>
                         </div>
                         <p class="project-desc">
-                            App de escritorio que convierte cualquier PC en un servidor de Minecraft sin configuración técnica: túnel integrado con Playit.gg (sin abrir puertos ni tocar el router), auto-sanación con reinicio ante caídas, backups programados con un clic y un navegador de mods conectado a Modrinth que instala y actualiza todo por ti.
+                            App de escritorio que convierte cualquier PC en un servidor de Minecraft sin configuración técnica: túnel integrado con Playit.gg (sin abrir puertos ni tocar el router), auto-sanación con reinicio ante caídas, backups programados con un clic y un navegador de mods conectado a Modrinth que lo instala y actualiza todo de forma automática.
                         </p>
-                        <div class="project-meta">
-                            <span>GNU AGPLv3</span>
-                        </div>
-                        <span class="project-cta">Visitar sitio <span class="project-cta-arrow">→</span></span>
+                        <span class="project-cta">Visitar sitio</span>
                     </a>
 
-                    <a href="https://desvosoft.github.io/Vitra/" target="_blank" rel="noopener" class="project-card vitra-glass">
+                    <a href="https://desvosoft.github.io/Vitra/" target="_blank" rel="noopener" class="project-card">
+                        <span class="project-preview" aria-hidden="true">
+                            <Image src={shotVitra} alt="" widths={[360, 720]} sizes="360px" loading="lazy" />
+                            <span class="project-preview-caption">demo website v1.14.2</span>
+                        </span>
                         <div class="project-card-head">
                             <h3>Vitra</h3>
-                            <span class="project-lang"><span class="project-lang-dot" data-lang="css"></span>CSS</span>
                         </div>
                         <p class="project-desc">
                             Framework CSS propio pensado para glassmorphism y motion design: arquitectura en capas <code>@layer</code>, sistema de partículas, escenografías animadas y siete temas intercambiables (claro, oscuro, neón, océano...). Es, de hecho, el mismo framework que le da estilo a este sitio.
                         </p>
-                        <div class="project-meta">
-                            <span>ISC License</span>
+                        <span class="project-cta">Visitar sitio</span>
+                    </a>
+
+                    <a href="https://github.com/DesvoSoft/Y2obi" target="_blank" rel="noopener" class="project-card">
+                        <span class="project-preview" aria-hidden="true">
+                            <Image src={shotY2obi} alt="" widths={[360, 720]} sizes="360px" loading="lazy" />
+                            <span class="project-preview-caption">GUI v1.8.0</span>
+                        </span>
+                        <div class="project-card-head">
+                            <h3>Y2obi</h3>
                         </div>
-                        <span class="project-cta">Visitar sitio <span class="project-cta-arrow">→</span></span>
+                        <p class="project-desc">
+                            Descargador de YouTube y transcriptor offline para Windows: videos, playlists y canales a MP4, WebM o MP3, y voz a texto con whisper.cpp acelerado por GPU. Un solo ejecutable, sin instalación.
+                        </p>
+                        <span class="project-cta">Ver en GitHub</span>
+                    </a>
+
+                    <a href="https://github.com/DesvoSoft/visual-roadmap" target="_blank" rel="noopener" class="project-card">
+                        <span class="project-preview" aria-hidden="true">
+                            <Image src={shotVisualRoadmap} alt="" widths={[360, 720]} sizes="360px" loading="lazy" />
+                            <span class="project-preview-caption">webui demo v0.8.0</span>
+                        </span>
+                        <div class="project-card-head">
+                            <h3>visual-roadmap</h3>
+                        </div>
+                        <p class="project-desc">
+                            Roadmap en vivo para vibecoding: el agente de código planifica en tareas pequeñas y reporta su avance con comandos de una línea, y el progreso se sigue desde el navegador.
+                        </p>
+                        <span class="project-cta">Ver en GitHub</span>
                     </a>
                 </div>
             </div>
@@ -99,7 +183,7 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
 
         <section id="images" class="reveal-scale content-section">
             <div class="section-inner gallery-card gallery-inner">
-            <h2 data-i18n="seccionImagenesTitulo">Imagenes</h2>
+            <h2>Imágenes</h2>
             <p>Colección de imágenes generadas con Stable Diffusion 1.5 (2022).</p>
             <br>
             <div class="swiper mySwiper">
@@ -111,8 +195,6 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
                     ))}
                 </div>
                 <div class="swiper-pagination"></div>
-                <div class="swiper-button-next"></div>
-                <div class="swiper-button-prev"></div>
             </div>
 
             <div class="gallery-essay">
@@ -159,24 +241,37 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
             </div>
         </section>
 
-        <section id="contact" class="reveal-right content-section">
-            <div class="section-inner contact-card">
+        <section id="contact" class="reveal content-section">
+            <div class="section-inner wide-inner">
                 <h2>Contacto</h2>
-                <p>Email: <a href="mailto:desvox23@gmail.com">desvox23@gmail.com</a></p>
 
-                <div class="discord-block">
-                    <h3>Únete al Discord</h3>
-                    <p>¿Tienes preguntas, ideas o simplemente deseas conversar sobre temas de interés?</p>
-                    <p>Te invito a unirte al servidor creado para este sitio:</p>
-                    <a href="https://discord.gg/RM349peZj" target="_blank" rel="noopener" class="vitra-btn vitra-btn-glass discord-invite">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057 13.0129 13.0129 0 0 1-1.8722-.8923.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
-                        </svg>
-                        <span>Discord</span>
-                    </a>
+                <div class="contact-grid">
+                    <div class="contact-card">
+                        <h3>Email</h3>
+                        <p>Para propuestas, correcciones a las guías o cualquier comentario.</p>
+                        <a href="mailto:desvox23@gmail.com" class="contact-action">desvox23@gmail.com</a>
+                    </div>
+
+                    <div class="contact-card">
+                        <h3>Discord</h3>
+                        <p>Un servidor abierto a preguntas, ideas y buenas conversaciones.</p>
+                        <a href="https://discord.gg/RM349peZj" target="_blank" rel="noopener" class="contact-action">Entrar al servidor</a>
+                    </div>
                 </div>
             </div>
         </section>
+
+        <!-- Entre Contacto y el footer, en su propio bloque: el relleno inferior
+             de la seccion y el margen superior del footer lo dejan centrado
+             en ese hueco. -->
+        <div class="site-source-wrap">
+            <a href="https://github.com/DesvoSoft/HelloWorld" class="site-source" target="_blank" rel="noopener">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 .5C5.73.5.98 5.24.98 11.5c0 5.02 3.26 9.28 7.77 10.78.57.1.78-.25.78-.55l-.01-2.14c-3.16.69-3.83-1.36-3.83-1.36-.52-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.51-2.52-.29-5.17-1.26-5.17-5.6 0-1.24.44-2.25 1.17-3.05-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.23 2.75.12 3.04.73.8 1.17 1.81 1.17 3.05 0 4.35-2.65 5.31-5.18 5.59.41.36.77 1.06.77 2.14l-.01 3.17c0 .31.2.66.79.55A11.5 11.5 0 0 0 23.02 11.5C23.02 5.24 18.27.5 12 .5Z"/>
+                </svg>
+                <span>El código de este sitio está en GitHub</span>
+            </a>
+        </div>
 
     </main>
 </Layout>
@@ -186,9 +281,14 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
 </script>
 
 <style>
+  /* El hero y los carruseles se salen del contenedor; el recorte horizontal
+     pasa al body para que las entradas laterales no creen scroll. */
+  :global(body) {
+    overflow-x: clip;
+  }
+
   .home-container {
     position: relative;
-    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--vitra-space-8, 4rem);
@@ -196,6 +296,10 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
   }
 
   #home {
+    /* Casi de lado a lado, con un margen que respira con la ventana. */
+    --hero-w: calc(100vw - 2 * clamp(1rem, 2vw, 2rem));
+    width: var(--hero-w);
+    margin-inline: calc(50% - var(--hero-w) / 2);
     position: relative;
     overflow: hidden;
     border-radius: 12px;
@@ -209,30 +313,17 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
        line with the site's teal/blue palette (--cool-accent-h). Ridge
        silhouettes stay on --vitra-scenery-hue (teal), untouched. */
     --vitra-scenery-warm-h: var(--cool-accent-h);
-  }
-
-  /* Extra opaque halo behind the stars layer: Vitra's star mask hole
-     tracks the moon's solid disc but not its box-shadow glow radius, so
-     faint stars bleed through near the corona. This sits between stars
-     (z-index:0) and the halo (z-index:1) and blocks that bleed without
-     touching Vitra's own mask math. */
-  #home::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    left: var(--vitra-scenery-halo-x);
-    top: var(--vitra-scenery-halo-y);
-    width: calc(var(--vitra-scenery-halo-size) * 3.4);
-    height: calc(var(--vitra-scenery-halo-size) * 3.4);
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      hsl(var(--vitra-scenery-hue) 40% 6% / 65%) 0%,
-      hsl(var(--vitra-scenery-hue) 40% 6% / 30%) 45%,
-      transparent 70%
-    );
-    pointer-events: none;
+    /* Vitra pools the horizon afterglow at 38%, dead behind the spot
+       where the far and mid peaks cross; with translucent ridges that
+       glow (and the mid rim mist) showed through both planes and the
+       centre read as a muddy blend. Put the light under the moon, where
+       it belongs, make the ranges solid enough not to see through each
+       other, and tone the rim mist down. */
+    --vitra-scenery-glow-x: 78%;
+    --vitra-scenery-opacity-far: 0.85;
+    --vitra-scenery-opacity-mid: 1;
+    --vitra-scenery-opacity-near: 1;
+    --vitra-scenery-opacity-rim: 0.35;
   }
 
   /* Vitra's ridge-near mask leaves a hard near-black band at the very
@@ -248,6 +339,85 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
     pointer-events: none;
   }
 
+  /* Destellos: Vitra 1.13+ hace parpadear la capa de estrellas entera, lo que
+     se lee como un leve atenuado. Estas son estrellas sueltas que brillan una
+     a una con un pequeno destello en cruz. Solo animan opacity y transform. */
+  .hero-sparkles {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-sparkles i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(2px * var(--s));
+    height: calc(2px * var(--s));
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 calc(4px * var(--s)) hsl(var(--vitra-color-accent-h) 80% 85% / 50%);
+    opacity: 0;
+    animation: hero-sparkle var(--t) ease-in-out var(--d) infinite;
+  }
+
+  .hero-sparkles i::before,
+  .hero-sparkles i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(11px * var(--s));
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent);
+    transform: translate(-50%, -50%);
+  }
+
+  .hero-sparkles i::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  /* Brilla solo el ultimo 10% del ciclo y el resto esta apagado. */
+  @keyframes hero-sparkle {
+    0%, 90%, 100% { opacity: 0; transform: scale(0.3); }
+    95% { opacity: 0.95; transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-sparkles i {
+      animation: none;
+    }
+  }
+
+  /* Vitra pausa la escena cuando el hero sale de pantalla; los destellos
+     tambien. */
+  #home.vitra-motion-paused .hero-sparkles i {
+    animation-play-state: paused;
+  }
+
+  /* Resplandor detras de la luna; lo mueve SongPlayer.astro con la musica. */
+  .hero-glow {
+    position: absolute;
+    left: calc(var(--vitra-scenery-halo-x) + var(--vitra-scenery-halo-size) / 2);
+    top: calc(var(--vitra-scenery-halo-y) + var(--vitra-scenery-halo-size) / 2);
+    z-index: 0;
+    width: calc(var(--vitra-scenery-halo-size) * 4.5);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(closest-side, hsl(var(--vitra-color-accent-h) 60% 80% / 45%), hsl(var(--cool-accent-h) 60% 60% / 16%) 50%, transparent);
+  }
+
+  /* La mascara de las montanas se repite y, al escalarlas con la musica, su
+     fila inferior se filtraba arriba como una linea horizontal. */
+  :is(.vitra-scenery-ridge-far, .vitra-scenery-ridge-mid, .vitra-scenery-ridge-near)::before,
+  :is(.vitra-scenery-ridge-far, .vitra-scenery-ridge-mid, .vitra-scenery-ridge-near)::after {
+    clip-path: inset(3px 0 0 0);
+  }
+
   .hero-inner {
     position: relative;
     z-index: 2;
@@ -257,25 +427,36 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
     padding: var(--vitra-space-6, 3rem) var(--vitra-space-4, 2rem);
   }
 
-  .hero-kicker {
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--vitra-color-accent, #4c9df5);
-    margin-bottom: 0.75rem;
+  /* On phones the centred copy fills most of the hero's height, and the
+     moon (12% down, 90px minimum) sat on top of the kicker. Shrink it,
+     lift it into the corner and start the copy below its glow. */
+  @media (max-width: 640px) {
+    #home {
+      /* Nunca mas alla del borde: a 320px el 80% la cortaba. */
+      --vitra-scenery-halo-x: min(80%, calc(100% - 64px - 1rem));
+      --vitra-scenery-halo-y: 8%;
+      --vitra-scenery-halo-size: 64px;
+    }
+
+    .hero-inner {
+      padding-inline: 1rem;
+      padding-top: 6rem;
+    }
   }
 
   .hero-inner h1 {
     font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
     line-height: 1.05;
     margin-block: 0 1.25rem;
+    /* info-pages.css subraya todos los h1; en el hero sobraba. */
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 
   .hero-lead {
     font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
     font-weight: 500;
-    color: var(--vitra-color-text-primary, #fff);
+    color: #e3ebe8;
     max-width: 600px;
     margin-inline: auto;
   }
@@ -298,22 +479,235 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
     text-align: center;
   }
 
-  .gallery-inner {
-    max-width: 1100px;
+  .gallery-inner,
+  .wide-inner {
+    max-width: var(--content-max-width, 1100px);
   }
 
-  .projects-inner {
-    max-width: 1100px;
+  .section-lead {
+    margin: -0.25rem auto var(--vitra-space-4, 2rem);
+    max-width: 56ch;
+    color: var(--text-muted, #cbd6e6);
   }
 
+  /* Guias: mismas tarjetas de vidrio que los proyectos y solo el acento del
+     sitio. Antes cada guia llevaba el color de su lenguaje (rosa, naranja,
+     azul) y desentonaba con la paleta teal. */
+  /* Carrusel de guias: el mismo Swiper que la galeria (homescript.js). Las
+     tarjetas tienen ancho fijo y el carrusel centra la activa. */
+  .guides-swiper {
+    padding-bottom: 0.5rem;
+    text-align: left;
+    --swiper-theme-color: var(--vitra-color-accent);
+    --swiper-pagination-bullet-inactive-color: var(--text-muted, #cbd6e6);
+  }
+
+  .guides-swiper .swiper-slide {
+    width: min(400px, 66%);
+    height: auto;
+  }
+
+  .guides-swiper .swiper-slide:not(.swiper-slide-active) .guide-card {
+    /* Oscurecer en vez de opacity: con transparencia se leia el texto de una
+       tarjeta a traves de otra. */
+    filter: brightness(0.5);
+  }
+
+  /* Tarjeta de guia con forma de ventana de editor: barra con los tres puntos
+     y el nombre del archivo, y el fragmento de codigo como linea de consola.
+     Sin efecto al pasar el raton: el carrusel ya marca la activa. */
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(180deg, hsl(var(--vitra-color-accent-h) 20% 12%), hsl(var(--vitra-color-accent-h) 22% 8%));
+    box-shadow: 0 18px 40px rgb(0 0 0 / 35%), inset 0 1px 0 hsl(var(--vitra-color-accent-h) 40% 80% / 8%);
+    transition: filter 0.3s ease;
+  }
+
+  .guide-card:hover,
+  .guide-card:focus-visible {
+    color: inherit;
+    text-shadow: none;
+  }
+
+  /* Sin el a:hover { opacity: .8 } de Vitra: dejaba ver las de atras. */
+  .guides-swiper .guide-card:hover {
+    opacity: 1;
+  }
+
+  .guide-card-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    background: hsl(var(--vitra-color-accent-h) 18% 6% / 70%);
+  }
+
+  .guide-card-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .guide-card-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: hsl(var(--vitra-color-accent-h) 15% 35%);
+  }
+
+  .guide-card-dots i:first-child {
+    background: var(--vitra-color-accent, #4c9df5);
+  }
+
+  .guide-card-file {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted, #cbd6e6);
+  }
+
+  .guide-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+    padding: 1.5rem 1.75rem 1.75rem;
+  }
+
+  .guide-card-name {
+    font-family: var(--vitra-font-heading);
+    font-size: 1.8rem;
+    font-weight: 650;
+    line-height: 1.1;
+    color: var(--mist);
+  }
+
+  .guide-card-blurb {
+    color: var(--text-muted, #cbd6e6);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .guide-card-snippet {
+    display: block;
+    margin-top: auto;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: hsl(var(--vitra-color-accent-h) 25% 4% / 75%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.88rem;
+    color: var(--text-strong, #fff);
+  }
+
+  .guide-card-prompt {
+    color: var(--vitra-color-accent, #4c9df5);
+  }
+
+  .guides-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 1.25rem;
+  }
+
+  .guides-pagination :global(span) {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted, #cbd6e6);
+    opacity: 0.35;
+    transition: opacity 0.3s ease, width 0.3s ease;
+  }
+
+  .guides-pagination :global(span.is-active) {
+    width: 22px;
+    border-radius: 4px;
+    background: var(--vitra-color-accent, #4c9df5);
+    opacity: 1;
+  }
+
+  /* height:100% con relleno y content-box hacia que cada tarjeta midiera su
+     fila mas el relleno: con dos filas de proyectos, los botones de la
+     primera se montaban sobre las tarjetas de la segunda. */
+  .project-card,
+  .guide-card {
+    box-sizing: border-box;
+  }
+
+  /* Dos columnas fijas: con cuatro proyectos, auto-fit dejaba 3 + 1 con el
+     ultimo huerfano en su propia fila. */
   .project-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--vitra-space-4, 2rem);
     margin-top: var(--vitra-space-4, 2rem);
     text-align: left;
   }
 
+  @media (min-width: 760px) {
+    .project-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Contacto: dos columnas gemelas, centradas como el titulo. Las filas son
+     compartidas (subgrid), asi titulo, texto y enlace quedan a la misma altura
+     aunque un texto ocupe mas lineas que el otro. */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.75rem;
+    max-width: 760px;
+    margin: var(--vitra-space-4, 2rem) auto 0;
+  }
+
+  .contact-card {
+    display: grid;
+    justify-items: center;
+    row-gap: 0.6rem;
+    text-align: center;
+  }
+
+  @media (min-width: 640px) {
+    .contact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, auto);
+      gap: 0 3rem;
+    }
+
+    .contact-card {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
+
+  .contact-card h3 {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    font-size: 1.3rem;
+  }
+
+  .contact-card p {
+    margin: 0;
+    max-width: 32ch;
+    text-wrap: balance;
+    color: var(--text-muted, #cbd6e6);
+  }
+
+  /* El trazo fino es el mismo de .project-cta, mas abajo. */
+  .contact-action:hover {
+    color: var(--moon-bright);
+    text-shadow: none;
+    opacity: 1;
+  }
   .project-card {
     display: flex;
     flex-direction: column;
@@ -326,41 +720,21 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
     transition: transform var(--transition-smooth, 0.3s), box-shadow var(--transition-smooth, 0.3s);
   }
 
-  .project-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-1, 0 18px 32px rgba(5, 16, 33, 0.28));
-  }
 
+  /* Titulo centrado, con la fuente de titulares y sin la barra lateral que
+     info-pages.css pone a todos los h3. */
   .project-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    text-align: center;
   }
 
   .project-card-head h3 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  .project-lang {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.8rem;
-    color: var(--text-muted, #cbd6e6);
-    white-space: nowrap;
-  }
-
-  .project-lang-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--vitra-color-accent, #4c9df5);
-  }
-
-  .project-lang-dot[data-lang="python"] {
-    background: #3572a5;
+    margin: 0 0 0.25rem;
+    padding: 0;
+    border: 0;
+    font-family: var(--vitra-font-heading);
+    font-size: 1.55rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
   }
 
   .project-desc {
@@ -370,59 +744,108 @@ const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery
     line-height: 1.5;
   }
 
-  .project-meta {
-    display: flex;
-    justify-content: flex-end;
-    font-size: 0.8rem;
-    color: var(--text-muted, #cbd6e6);
-    margin-top: auto;
+  /* Vista previa: una captura de la UI (sacada del README de cada repo) que
+     flota sobre la tarjeta al pasar el raton o al enfocarla con teclado. Es
+     decorativa (aria-hidden): la descripcion ya cuenta que hace el proyecto. */
+  /* Sin caja: proyectos y contacto van como bloques abiertos sobre el fondo.
+     Al pasar el raton el proyecto gana un tinte muy leve para que se note que
+     es un enlace, sin dibujar marco. */
+  .project-card {
+    position: relative;
+    padding: var(--vitra-space-3, 1.5rem);
+    background: transparent;
+    transition: background-color 0.3s ease;
+  }
+
+  .project-card:hover,
+  .project-card:focus-visible {
+    background: hsl(var(--vitra-color-accent-h) 40% 50% / 5%);
+    box-shadow: none;
+  }
+
+  /* La vista previa vive en un unico elemento fijo a nivel de pagina
+     (.project-peek, creado en homescript.js) para que ninguna tarjeta pueda
+     pintarse encima: dentro de la cuadricula, la de la segunda fila quedaba
+     translucida sobre la primera. Aqui solo se guarda la fuente. */
+  .project-preview {
+    display: none;
+  }
+
+  /* Cierre de la tarjeta: solo texto con una linea fina que se extiende al
+     pasar el raton. La tarjeta entera ya es el enlace; un boton a todo lo
+     ancho pesaba mas que el propio proyecto. */
+  .project-cta,
+  .contact-action {
+    position: relative;
+    padding: 0.5rem 0.25rem;
+    color: var(--moon);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-decoration: none;
   }
 
   .project-cta {
+    align-self: center;
+    margin-top: auto;
+  }
+
+  .project-cta::after,
+  .contact-action::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0.25rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.45;
+    transform: scaleX(0.35);
+    transition: transform 0.35s ease, opacity 0.35s ease;
+  }
+
+  .project-card:is(:hover, :focus-visible) .project-cta::after,
+  .contact-action:is(:hover, :focus-visible)::after {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+
+  /* Enlace al repo: una linea discreta al cierre de Contacto, justo antes
+     del footer. Sin boton: texto atenuado que se ilumina al pasar el raton. */
+  .site-source-wrap {
+    text-align: center;
+    /* El footer suma su propio margen; esto lo deja a igual distancia de
+       las tarjetas de Contacto y de la linea del footer. */
+    padding-top: 1.65rem;
+    margin-bottom: -1.65rem;
+  }
+
+  #contact {
+    padding-bottom: var(--vitra-space-8, 4rem);
+  }
+
+  .site-source {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 0.5rem;
-    margin-top: 0.25rem;
-    padding: 0.6rem 1rem;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--vitra-color-accent, #4c9df5), var(--vitra-color-accent-2, #64ffda));
-    color: #05101f;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-align: center;
-  }
-
-  .project-cta-arrow {
-    transition: transform 0.2s ease;
-  }
-
-  .project-card:hover .project-cta-arrow {
-    transform: translateX(4px);
-  }
-
-  .github-link,
-  .discord-invite {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 1rem;
-    padding: 0.75rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted, #cbd6e6);
+    opacity: 0.7;
     text-decoration: none;
-    font-weight: 600;
+    transition: opacity 0.2s ease, color 0.2s ease;
   }
 
-  .discord-block {
-    text-align: center;
-    margin-top: 1.5rem;
+  .site-source:hover,
+  .site-source:focus-visible {
+    opacity: 1;
+    color: var(--vitra-color-accent, #4c9df5);
+    text-shadow: none;
   }
 
-  .discord-block h3 {
-    font-size: 1.4rem;
-    border: 0;
-  }
-
-  .discord-invite {
-    margin-top: 1rem;
+  /* Las tarjetas son enlaces: el hover global de info-pages.css (texto blanco
+     con brillo) no debe teñir todo su contenido. */
+  .project-card:hover {
+    color: inherit;
+    text-shadow: none;
+    /* Vitra aplica a:hover { opacity: .8 }: volvia translucida la tarjeta. */
+    opacity: 1;
   }
 </style>

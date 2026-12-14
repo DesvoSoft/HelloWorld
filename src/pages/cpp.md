@@ -24,15 +24,9 @@ Comparan dos valores y devuelven un valor booleano (true o false). Incluyen `==`
 
 Se usan para combinar condiciones. Incluyen `&&` (y lógico), `||` (o lógico), y `!` (no lógico).
 
-<br>
-<hr>
-<br>
-
 ### Variables y Tipos de Datos
 
 Se utilizan para almacenar datos que pueden ser usados y manipulados en un programa.
-
-<br>
 
 #### Tipos de datos fundamentales:
 
@@ -40,8 +34,6 @@ Se utilizan para almacenar datos que pueden ser usados y manipulados en un progr
 - Flotantes | `float`, `double` | Números con parte decimal
 - Caracteres | `char` | Caracteres individuales
 - Booleanos | `bool` | `true` o `false`
-
-<br>
 
 #### Declaración de variables:
 
@@ -52,17 +44,11 @@ char inicial = 'J';
 bool esActivo = true;
 ```
 
-<br>
-<hr>
-<br>
-
 ### Estructuras de Datos
 
 #### Arreglos (Arrays)
 
 Son colecciones de elementos del mismo tipo. Se declaran usando corchetes `[]` y tienen un tamaño fijo.
-
-<br>
 
 ##### Declaración y uso:
 
@@ -70,8 +56,6 @@ Son colecciones de elementos del mismo tipo. Se declaran usando corchetes `[]` y
 int numeros[5] = {1, 2, 3, 4, 5};
 double temperaturas[3] = {36.5, 37.0, 38.2};
 ```
-
-<br>
 
 #### Strings
 
@@ -85,17 +69,11 @@ string nombre = "Juan";
 string saludo = "Hola, " + nombre;
 ```
 
-<br>
-<hr>
-<br>
-
 ### Control de Flujo
 
 #### Condicionales
 
 Estructura `if`, `else if`, `else`: Permiten ejecutar código basado en ciertas condiciones.
-
-<br>
 
 ##### Ejemplo básico:
 
@@ -111,10 +89,6 @@ if (calificacion >= 90) {
 }
 ```
 
-<br>
-<hr>
-<br>
-
 ### Bucles
 
 #### Ciclo while
@@ -129,8 +103,6 @@ while (contador <= 5) {
 }
 ```
 
-<br>
-
 #### Ciclo for
 
 Un bucle `for` se utiliza para iterar un número determinado de veces.
@@ -140,8 +112,6 @@ for (int i = 0; i < 5; i++) {
     cout << "Iteración: " << i << endl;
 }
 ```
-
-<br>
 
 #### Ciclo do-while
 
@@ -155,15 +125,9 @@ do {
 } while (numero <= 0);
 ```
 
-<br>
-<hr>
-<br>
-
 ### Funciones
 
 Son bloques de código reutilizables que realizan una tarea específica. Se definen con un tipo de retorno, nombre y parámetros.
-
-<br>
 
 #### Función simple:
 
@@ -174,8 +138,6 @@ void saludar(string nombre) {
 
 saludar("Ana");
 ```
-
-<br>
 
 #### Función con valor de retorno:
 
@@ -188,8 +150,6 @@ int resultado = suma(3, 5);
 cout << "Resultado: " << resultado << endl;
 ```
 
-<br>
-
 #### Función con múltiples parámetros:
 
 ```cpp
@@ -199,10 +159,6 @@ double calcularPromedio(double a, double b, double c) {
 
 double promedio = calcularPromedio(8.5, 9.0, 7.5);
 ```
-
-<br>
-<hr>
-<br>
 
 ### Estructuras de Control Avanzadas
 
@@ -226,10 +182,6 @@ switch (dia) {
         cout << "Otro día" << endl;
 }
 ```
-
-<br>
-<hr>
-<br>
 
 ### Entrada y Salida
 
@@ -257,15 +209,9 @@ int main() {
 }
 ```
 
-<br>
-<hr>
-<br>
-
 ### Punteros (Introducción)
 
 Los punteros son variables que almacenan direcciones de memoria.
-
-<br>
 
 #### Declaración y uso básico:
 
@@ -277,10 +223,6 @@ cout << "Valor: " << *puntero << endl;  // * accede al valor
 cout << "Dirección: " << puntero << endl;
 ```
 
-<br>
-<hr>
-<br>
-
 ### Compilación y Ejecución
 
 #### Compilar con g++:
@@ -289,10 +231,6 @@ cout << "Dirección: " << puntero << endl;
 g++ programa.cpp -o programa
 ./programa
 ```
-
-<br>
-<hr>
-<br>
 
 ## Próximos Pasos
 

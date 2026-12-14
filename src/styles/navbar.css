@@ -18,8 +18,18 @@
   border-bottom-color: hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 22%) !important;
 }
 
-.vitra-navbar-link {
-  opacity: 0.82;
+/* Enlaces en tono neutro, todos iguales (el boton "Guias" incluido): el
+   acento queda para la pagina activa y el hover. Antes los <a> heredaban el
+   teal de los enlaces y el boton salia blanco. */
+.vitra-navbar .vitra-navbar-link:not(.is-active) {
+  color: var(--text-body);
+  opacity: 1;
+}
+
+.vitra-navbar .vitra-navbar-link:not(.is-active):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--vitra-color-accent);
+  text-shadow: none;
+  opacity: 1;
 }
 
 .vitra-navbar-link.is-active,
@@ -31,7 +41,9 @@
   color: var(--vitra-color-accent, greenyellow);
   position: relative;
   padding-left: 1em; /* Espacio para que no se sobreponga*/
-  font-family: "Roboto Mono", monospace;
+  /* Roboto Mono nunca se cargaba y caia a Consolas; Fira Code ya esta. */
+  font-family: var(--font-mono);
+  white-space: nowrap;
 }
 
 .code-line-logo::before {
