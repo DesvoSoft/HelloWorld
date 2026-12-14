@@ -24,9 +24,22 @@
   --surface-elevated: var(--vitra-color-surface-elevated, rgba(14, 36, 70, 0.72));
   --surface-border: var(--vitra-color-border, rgba(76, 157, 245, 0.35));
 
-  --text-strong: var(--vitra-color-text-strong, #f1f7ff);
-  --text-body: var(--vitra-color-text, #e6eefc);
-  --text-muted: var(--vitra-color-text-muted, #cbd6e6);
+  /* Paleta "Luz de luna", en tres niveles para que no domine ni el blanco ni
+     el teal vivo:
+     - marfil (--moon): titulos de seccion y botones de accion;
+     - teal suave (--mist): subtitulos y nombres de proyectos y guias;
+     - gris verdoso (--text-body / --text-muted): parrafos y menu.
+     El teal vivo (--accent) queda para logo, pagina activa, puntos y enlaces. */
+  --moon: #e9e4d4;
+  --moon-bright: #f7f3e8;
+  --moon-ink: #14201f;
+  --mist: #8fd0ca;
+
+  --text-strong: #f4f0e4;
+  /* Apuntaban a --vitra-color-text(-muted), que Vitra no define: siempre caian
+     al blanco azulado de reserva. */
+  --text-body: #c5d1cf;
+  --text-muted: #a3b4b2;
 
   --hr-fade: rgba(15, 23, 36, 0.12);
   --shadow-1: 0 18px 32px rgba(5, 16, 33, 0.28);
@@ -53,9 +66,12 @@
   --vitra-glass-bg: hsl(var(--vitra-color-accent-h) 22% 11% / 52%);
 }
 
-/* Wash conico estatico, cool teal/aqua/blue (sin ambar calido), fondo oscuro.
-   Antes llevaba 4 blobs radiales encima; se quitaron porque se veian mal, asi
-   que solo queda este degradado de base.
+/* Wash estatico teal/azul (sin ambar calido) sobre fondo oscuro: teal desde
+   la esquina superior izquierda, azul desde la inferior derecha.
+   Antes era un conic-gradient centrado en 50% 50%. Todo conico converge en su
+   centro, y con alfas que saltaban de 0 a 20% entre sectores dibujaba rayos
+   que nacian en el medio del viewport, justo detras del hero. Dos elipses
+   ancladas en esquinas opuestas dan el mismo tono sin punto focal.
    position:fixed so it always fills the viewport; z-index:-2 leaves -1 free
    for the video-bg easter egg on the Python page to layer on top of it. */
 .mesh-bg {
@@ -70,22 +86,24 @@
 .mesh-bg::before {
   content: "";
   position: absolute;
-  inset: -20%;
-  background: conic-gradient(
-    from 0deg at 50% 50%,
-    hsl(var(--vitra-color-accent-h) 60% 20% / 20%) 0deg,
-    transparent 90deg,
-    hsl(var(--cool-accent-h) 60% 20% / 18%) 200deg,
-    transparent 320deg,
-    hsl(var(--vitra-color-accent-h) 60% 20% / 20%) 360deg
-  );
+  inset: 0;
+  background:
+    radial-gradient(
+      70% 60% at 0% 0%,
+      hsl(var(--vitra-color-accent-h) 60% 22% / 22%) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 60% at 100% 100%,
+      hsl(var(--cool-accent-h) 60% 22% / 20%) 0%,
+      transparent 70%
+    );
   transform: translateZ(0);
 }
 
 /* Barrido horizontal teal -> azul, mismos tonos que ya usa la franja del
    navbar (navbar.css), para que el fondo no quede plano detras del wash
-   conico. inset:0 (no -20% como el ::before) porque este si tiene que leerse
-   de borde a borde del viewport. */
+   de esquinas. */
 .mesh-bg::after {
   content: "";
   position: absolute;
@@ -118,4 +136,32 @@ body .vitra-glass,
 body .vitra-btn-glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* Botones de accion llenos (video de las guias) en marfil. */
+body .vitra-btn-gradient {
+  background: var(--moon);
+  color: var(--moon-ink);
+}
+
+body .vitra-btn-gradient:is(:hover, :focus-visible) {
+  background: var(--moon-bright);
+  box-shadow: 0 10px 28px rgb(233 228 212 / 18%);
+}
+
+/* Enlaces anterior/siguiente de las guias sin borde. Desde Vitra 1.14 .vitra-glass si
+   dibuja su borde (antes la declaracion era invalida y no salia) y se veia
+   como un marco duro. Proyectos, contacto y footer ya no usan vidrio. */
+body .guide-pager-link.vitra-glass {
+  border-color: transparent;
+  box-shadow:
+    0 14px 32px rgb(0 0 0 / 28%),
+    inset 0 1px 0 hsl(var(--vitra-color-accent-h) 40% 80% / 7%);
+}
+
+body .guide-pager-link.vitra-glass:is(:hover, :focus-visible) {
+  box-shadow:
+    0 20px 40px rgb(0 0 0 / 34%),
+    0 0 0 1px hsl(var(--vitra-color-accent-h) 70% 60% / 28%),
+    inset 0 1px 0 hsl(var(--vitra-color-accent-h) 40% 80% / 9%);
 }

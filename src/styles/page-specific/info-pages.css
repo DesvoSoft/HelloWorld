@@ -43,11 +43,12 @@ h3 {
   font-size: clamp(1.5rem, 1.1rem + 1vw, 1.9rem);
   border-left: 4px solid var(--accent);
   padding-left: 1rem;
+  color: var(--mist);
 }
 
 h4 {
   font-size: clamp(1.2rem, 1rem + 0.5vw, 1.5rem);
-  color: var(--accent);
+  color: var(--mist);
 }
 
 h5 {
@@ -74,6 +75,14 @@ ul li {
   left: 0;
   color: var(--accent);
   animation: blink 0.8s infinite;
+}
+
+/* Sin ligaduras en el codigo: Fira Code dibuja != como ≠ y >= como ≥. Es
+   bonito, pero en guias para empezar ensena simbolos que no se teclean asi. */
+code,
+pre {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 
 /* Codigo en linea */

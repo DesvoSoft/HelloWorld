@@ -1,17 +1,19 @@
 ---
+import { guides, guideHref } from '../data/guides';
+
+// Las guias van agrupadas en un menu: con una por enlace la barra ya llevaba
+// siete y cada guia nueva la alargaba. La lista sale de src/data/guides.ts.
+const guideLinks = guides.map((g) => ({ href: guideHref(g.slug), label: g.label }));
+
 const navLinks = [
-    { href: "/HelloWorld/python/", label: "Python" },
-    { href: "/HelloWorld/cpp/", label: "C++" },
-    { href: "/HelloWorld/java/", label: "Java" },
-    { href: "/HelloWorld/git/", label: "Git", dividerAfter: true },
     { href: "/HelloWorld/raptor/", label: "Raptor" },
     { href: "/HelloWorld/crypto/", label: "Crypto" },
-    { href: "/HelloWorld/#contact", label: "Contacto" },
 ];
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) =>
     href.startsWith("#") ? false : currentPath.replace(/\/?$/, "/") === href;
+const inGuide = guideLinks.some((g) => isActive(g.href));
 ---
 <!-- La barra entera es el landmark, no solo la lista de enlaces: con <nav> por
      dentro, la marca quedaba fuera de cualquier region y axe la marcaba como
@@ -24,11 +26,31 @@ const isActive = (href: string) =>
 
     <div class="nav-right-group">
         <div class="vitra-navbar-links">
+            <div class="nav-guides">
+                <button
+                    type="button"
+                    class="vitra-navbar-link nav-guides-toggle"
+                    class:list={{ "is-active": inGuide }}
+                    aria-expanded="false"
+                    aria-controls="nav-guides-menu"
+                >
+                    Guías
+                    <svg class="nav-guides-caret" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 3.5 5 6.5 8 3.5" />
+                    </svg>
+                </button>
+                <ul id="nav-guides-menu" class="nav-guides-menu vitra-glass" role="list" hidden>
+                    {guideLinks.map((g) => (
+                        <li>
+                            <a href={g.href} aria-current={isActive(g.href) ? "page" : undefined}>
+                                {g.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
             {navLinks.map((link) => (
-                <>
-                    <a href={link.href} class="vitra-navbar-link" class:list={{ "is-active": isActive(link.href) }}>{link.label}</a>
-                    {link.dividerAfter && <span class="vitra-navbar-divider" aria-hidden="true"></span>}
-                </>
+                <a href={link.href} class="vitra-navbar-link" class:list={{ "is-active": isActive(link.href) }}>{link.label}</a>
             ))}
         </div>
 
@@ -49,11 +71,13 @@ const isActive = (href: string) =>
         <button class="vitra-drawer-close" aria-label="Cerrar menú">✕</button>
     </div>
     <div class="vitra-drawer-body">
+        <p class="vitra-drawer-label">Guías</p>
+        {guideLinks.map((link) => (
+            <a href={link.href} class="vitra-drawer-link" class:list={{ "is-active": isActive(link.href) }}>{link.label}</a>
+        ))}
+        <hr class="vitra-drawer-divider" aria-hidden="true" />
         {navLinks.map((link) => (
-            <>
-                <a href={link.href} class="vitra-drawer-link" class:list={{ "is-active": isActive(link.href) }}>{link.label}</a>
-                {link.dividerAfter && <hr class="vitra-drawer-divider" aria-hidden="true" />}
-            </>
+            <a href={link.href} class="vitra-drawer-link" class:list={{ "is-active": isActive(link.href) }}>{link.label}</a>
         ))}
     </div>
 </nav>
@@ -65,17 +89,87 @@ const isActive = (href: string) =>
         gap: var(--vitra-space-4, 1.5rem);
     }
 
-    .vitra-navbar-divider {
-        display: inline-block;
-        width: 1px;
-        height: 1.3rem;
-        margin-inline: 0.25rem;
-        background: linear-gradient(
-            to bottom,
-            transparent,
-            hsl(var(--vitra-color-accent-h) var(--vitra-color-accent-s) var(--vitra-color-accent-l) / 45%),
-            transparent
-        );
+    /* ---- Menu "Guias" ---- */
+    .nav-guides {
+        position: relative;
+    }
+
+    .nav-guides-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border: 0;
+        background: none;
+        padding: 0;
+        /* Los <button> no heredan la letra: sin esto sale a 13px junto a
+           enlaces de 18px. */
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        cursor: pointer;
+    }
+
+    .nav-guides-caret {
+        opacity: 0.7;
+        transition: transform 0.2s ease;
+    }
+
+    .nav-guides-toggle[aria-expanded="true"] .nav-guides-caret {
+        transform: rotate(180deg);
+    }
+
+    .nav-guides-menu {
+        position: absolute;
+        top: calc(100% + 0.9rem);
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 11rem;
+        margin: 0;
+        padding: 0.4rem;
+        border: 0;
+        border-radius: 12px;
+        list-style: none;
+        z-index: 10;
+        /* El menu flota sobre el contenido: aqui si hace falta opacidad propia,
+           porque variables.css apaga el desenfoque de .vitra-glass. */
+        background: hsl(var(--vitra-color-accent-h) 22% 9% / 96%);
+        box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+    }
+
+    .nav-guides-menu[hidden] {
+        display: none;
+    }
+
+    .nav-guides-menu li {
+        list-style: none;
+    }
+
+    .nav-guides-menu a {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: 8px;
+        color: var(--vitra-color-text-primary, #fff);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .nav-guides-menu a:hover,
+    .nav-guides-menu a:focus-visible,
+    .nav-guides-menu a[aria-current="page"] {
+        background: hsl(var(--vitra-color-accent-h) 60% 50% / 12%);
+        color: var(--vitra-color-accent);
+        text-shadow: none;
+    }
+
+    .vitra-drawer-label {
+        margin: 0 0 0.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--vitra-color-text-secondary, #ffffffb3);
     }
 
     .vitra-drawer-divider {
@@ -120,6 +214,40 @@ const isActive = (href: string) =>
   window.addEventListener("resize", syncNavbarHeight);
   if ("ResizeObserver" in window && navbarEl) {
     new ResizeObserver(syncNavbarHeight).observe(navbarEl);
+  }
+
+  // Menu "Guias": boton de divulgacion. Se cierra con Escape, al hacer clic
+  // fuera o al sacar el foco del menu.
+  const guidesToggle = document.querySelector<HTMLButtonElement>(".nav-guides-toggle");
+  const guidesMenu = document.getElementById("nav-guides-menu");
+  const guidesWrap = document.querySelector(".nav-guides");
+
+  if (guidesToggle && guidesMenu && guidesWrap) {
+    const setGuides = (open: boolean) => {
+      guidesToggle.setAttribute("aria-expanded", String(open));
+      guidesMenu.hidden = !open;
+    };
+
+    guidesToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setGuides(guidesMenu.hidden);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!guidesWrap.contains(e.target as Node)) setGuides(false);
+    });
+
+    guidesWrap.addEventListener("keydown", (e) => {
+      if ((e as KeyboardEvent).key === "Escape" && !guidesMenu.hidden) {
+        setGuides(false);
+        guidesToggle.focus();
+      }
+    });
+
+    guidesWrap.addEventListener("focusout", (e) => {
+      const next = (e as FocusEvent).relatedTarget as Node | null;
+      if (next && !guidesWrap.contains(next)) setGuides(false);
+    });
   }
 
   if (burger && drawer && overlay) {
